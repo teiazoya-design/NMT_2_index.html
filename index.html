@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Хронограф Степу: Експедиція НМТ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            parchment: '#F7F2E7',
+            sand: '#ECE2CF',
+            terracotta: '#9E3A24',
+            terracottaDark: '#732615',
+            bronze: '#855E3C',
+            ink: '#221E1B',
+            sage: '#266B59',
+            gold: '#C1861E',
+            sea: '#D5E5EA',
+            seaBorder: '#9BB7C0',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F2E7;
+      color: #221E1B;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(193, 134, 30, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(158, 58, 36, 0.08) 0%, transparent 45%);
+    }
+    .museum-card {
+      background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(244, 236, 222, 0.97) 100%);
+      box-shadow: 0 12px 28px -12px rgba(34, 30, 27, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .btn-press {
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-press:active {
+      transform: translateY(1px);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.28s ease-out both;
+    }
+    .map-marker {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-marker:hover {
+      transform: scale(1.18);
+      filter: drop-shadow(0 3px 6px rgba(34, 30, 27, 0.3));
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.4s ease-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-terracottaDark">
+
+  <!-- Верхня панель -->
+  <header class="sticky top-0 z-30 border-b border-bronze/25 bg-parchment/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button id="homeBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <div class="w-10 h-10 rounded-xl bg-terracotta text-parchment flex items-center justify-center shadow-md group-hover:bg-terracottaDark transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold leading-none text-ink">Хронограф Степу</h1>
+          <p class="text-[11px] sm:text-xs text-bronze font-medium tracking-wide">Експедиція НМТ • Тема 2</p>
+        </div>
+      </button>
+
+      <!-- Вкладки режимів -->
+      <nav class="flex flex-wrap items-center gap-1 bg-sand/90 p-1 rounded-xl border border-bronze/20" aria-label="Режими гри">
+        <button type="button" data-tab="map" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Карта (3 життя)</button>
+        <button type="button" data-tab="trainer" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Тренажер НМТ</button>
+        <button type="button" data-tab="handbook" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Довідник Теми 2</button>
+        <button type="button" data-tab="progress" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Прогрес</button>
+      </nav>
+
+      <!-- Звук -->
+      <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-bronze/30 bg-white/80 hover:bg-sand text-ink text-xs font-semibold transition cursor-pointer" aria-label="Перемкнути звук">
+        <svg id="soundOnIcon" class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-bronze hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+        <span id="soundLabel" class="hidden sm:inline">Звук</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Сповіщення замість alert -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-gold/40 bg-ink text-parchment px-4 py-3 shadow-2xl text-sm fade-up"></div>
+
+  <!-- Основний вміст -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 space-y-6">
+
+    <!-- ==================== РЕЖИМ 1: КАРТА (3 ЖИТТЯ) ==================== -->
+    <section id="tab-map" class="space-y-5 fade-up">
+      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-5">
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Життя</span>
+            <div id="mapLives" class="flex items-center gap-1 mt-0.5 text-lg" aria-label="Залишок життів"></div>
+          </div>
+          <div class="h-8 w-px bg-bronze/20"></div>
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Рахунок</span>
+            <span id="mapScore" class="font-serif text-2xl sm:text-3xl font-bold text-ink">0</span>
+          </div>
+          <div class="h-8 w-px bg-bronze/20"></div>
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Серія</span>
+            <span id="mapStreak" class="font-serif text-2xl sm:text-3xl font-bold text-terracotta">0</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="mapRoundLabel" class="px-3 py-1.5 rounded-full bg-sand text-ink border border-bronze/25 text-xs font-semibold">Раунд 1 / 11</span>
+          <button id="mapRestartTopBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl border border-bronze/35 bg-white/80 hover:bg-sand text-xs font-semibold cursor-pointer">
+            Почати заново
+          </button>
+        </div>
+      </div>
+
+      <!-- Контейнер активної гри або підсумку -->
+      <div id="mapPlayArea" class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Завдання експедиції</span>
+            <span class="text-xs text-bronze font-medium">Натисніть на правильну точку на карті України</span>
+          </div>
+          <h2 id="mapPrompt" class="font-serif text-xl sm:text-2xl font-bold text-ink leading-snug"></h2>
+        </div>
+
+        <!-- Інтерактивна SVG-карта України -->
+        <div class="rounded-2xl border border-seaBorder bg-sea/70 overflow-hidden p-2 sm:p-3">
+          <svg id="ukraineSvg" viewBox="0 0 800 500" class="w-full h-auto block select-none" role="img" aria-label="Інтерактивна археологічна карта України">
+            <defs>
+              <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F6EEDB" />
+                <stop offset="100%" stop-color="#E7D8BE" />
+              </linearGradient>
+              <linearGradient id="crimeaGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F2E7CF" />
+                <stop offset="100%" stop-color="#E0CFAF" />
+              </linearGradient>
+            </defs>
+
+            <!-- Підписи морів -->
+            <text x="415" y="425" fill="#4E6E78" font-size="14" font-family="Inter, sans-serif" font-weight="600" letter-spacing="2" opacity="0.8">ЧОРНЕ МОРЕ</text>
+            <text x="615" y="382" fill="#4E6E78" font-size="12" font-family="Inter, sans-serif" font-weight="600" letter-spacing="1.5" opacity="0.8">АЗОВСЬКЕ МОРЕ</text>
+
+            <!-- Стилізований контур материкової України -->
+            <path
+              d="M 105,155 L 155,112 L 245,98 L 325,85 L 410,60 L 490,72 L 560,108 L 625,130 L 690,152 L 732,198 L 718,248 L 665,278 L 625,305 L 585,322 L 552,330 L 520,342 L 495,355 L 458,348 L 418,340 L 380,348 L 348,368 L 325,382 L 302,350 L 278,318 L 245,300 L 195,286 L 142,292 L 95,268 L 65,235 L 72,190 Z"
+              fill="url(#landGrad)"
+              stroke="#855E3C"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+
+            <!-- Кримський півострів -->
+            <path
+              d="M 488,358 L 516,356 L 546,374 L 588,395 L 570,418 L 520,442 L 478,432 L 454,412 L 468,382 Z"
+              fill="url(#crimeaGrad)"
+              stroke="#855E3C"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Річки (стилізовані) -->
+            <!-- Дніпро -->
+            <path d="M 405,68 C 402,115 398,155 430,192 C 470,238 518,246 530,278 C 538,302 478,318 430,342" fill="none" stroke="#5E97AD" stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+            <text x="458" y="218" fill="#3D6B7D" font-size="11" font-weight="600" font-style="italic">Дніпро</text>
+
+            <!-- Південний Буг -->
+            <path d="M 248,205 C 282,228 320,255 348,286 C 362,302 372,320 378,342" fill="none" stroke="#5E97AD" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+            <text x="292" y="255" fill="#3D6B7D" font-size="10" font-weight="600" font-style="italic">Пд. Буг</text>
+
+            <!-- Дністер -->
+            <path d="M 155,212 C 198,236 242,262 276,292 C 296,310 310,336 324,358" fill="none" stroke="#5E97AD" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+            <text x="198" y="268" fill="#3D6B7D" font-size="10" font-weight="600" font-style="italic">Дністер</text>
+
+            <!-- Шар для інтерактивних маркерів -->
+            <g id="mapMarkersLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Компактний список точок для зручного натискання на смартфонах -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2" id="mapQuickButtons"></div>
+
+        <!-- Блок пояснення після кліку -->
+        <div id="mapFeedback" class="hidden rounded-2xl border p-4 sm:p-5 fade-up"></div>
+      </div>
+
+      <!-- Екран завершення карти -->
+      <div id="mapSummaryArea" class="hidden museum-card rounded-2xl border border-bronze/25 p-6 sm:p-8 text-center space-y-5 fade-up"></div>
+    </section>
+
+    <!-- ==================== РЕЖИМ 2: ТРЕНАЖЕР НМТ ==================== -->
+    <section id="tab-trainer" class="hidden space-y-5 fade-up">
+      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-bronze/20 pb-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Тренажер НМТ</h2>
+            <p class="text-xs sm:text-sm text-bronze">Змішані завдання: тести (1 з 4) та хронологічна послідовність (4 події).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="trainerProgressBadge" class="px-3 py-1 rounded-full bg-sand text-ink border border-bronze/25 text-xs font-semibold">Питання 1 / 12</span>
+            <button id="trainerShuffleBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl border border-bronze/35 bg-white hover:bg-sand text-xs font-semibold cursor-pointer">
+              Перемішати
+            </button>
+          </div>
+        </div>
+
+        <div id="trainerCard" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== РЕЖИМ 3: ДОВІДНИК ТЕМИ 2 ==================== -->
+    <section id="tab-handbook" class="hidden space-y-5 fade-up">
+      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Довідник Теми 2 НМТ</h2>
+            <p class="text-xs sm:text-sm text-bronze">Стислі опорні картки для швидкого повторення перед тестуванням.</p>
+          </div>
+          <input id="handbookSearch" type="search" placeholder="Пошук: Трипілля, скіфи, Ольвія..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white border border-bronze/30 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/35" />
+        </div>
+        <div id="handbookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== РЕЖИМ 4: ПРОГРЕС ==================== -->
+    <section id="tab-progress" class="hidden space-y-5 fade-up">
+      <div id="progressContent" class="museum-card rounded-2xl border border-bronze/25 p-5 sm:p-8 space-y-6"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-bronze/20 bg-sand/70 py-4 px-4 text-center text-xs text-bronze">
+    Хронограф Степу • Інтерактивна підготовка до НМТ з історії України (Тема 2: Стародавня історія України)
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. ЗВУКОВИЙ РУШІЙ (WEB AUDIO API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'triangle', delay = 0, gainVal = 0.07) {
+        if (!enabled) return;
+        try {
+          const audio = getCtx();
+          if (!audio) return;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
+          gain.gain.setValueAtTime(0.0001, audio.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(gainVal, audio.currentTime + delay + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(audio.currentTime + delay);
+          osc.stop(audio.currentTime + delay + dur + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        setEnabled(val) { enabled = Boolean(val); },
+        isEnabled() { return enabled; },
+        correct() {
+          tone(523.25, 0.14, 'triangle', 0, 0.08);
+          tone(659.25, 0.18, 'triangle', 0.09, 0.08);
+        },
+        wrong() {
+          tone(220, 0.2, 'sawtooth', 0, 0.05);
+          tone(174.61, 0.24, 'sawtooth', 0.11, 0.04);
+        },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09, 0.075));
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. БАЗА ДАНИХ: КАРТА (11 ТОЧОК)
+       ========================================================================= */
+    const MAP_SITES = [
+      {
+        id: 'korolevo',
+        name: 'Королево',
+        x: 112, y: 235,
+        prompt: 'Найдавніша відома на території України стоянка первісної людини доби раннього палеоліту. Розташована в Закарпатті.',
+        note: 'Стоянка Королево (Закарпатська область) — найдавніша пам’ятка раннього палеоліту в Україні (близько 1 млн років тому).'
+      },
+      {
+        id: 'kyikkoba',
+        name: 'Киїк-Коба',
+        x: 528, y: 408,
+        prompt: 'Печерна стоянка неандертальців доби середнього палеоліту в гірському Криму, де знайдено одне з найдавніших поховань.',
+        note: 'Грот Киїк-Коба в Криму відомий похованням неандертальців (жінки та дитини) доби середнього палеоліту.'
+      },
+      {
+        id: 'mizyn',
+        name: 'Мізин',
+        x: 472, y: 98,
+        prompt: 'Пізньопалеолітична стоянка мисливців на мамонтів на Чернігівщині, де знайдено славетний браслет із бивня з меандровим орнаментом.',
+        note: 'Мізинська стоянка (Чернігівщина) — еталонна пам’ятка пізнього палеоліту з житлами з кісток мамонта та витворами первісного мистецтва.'
+      },
+      {
+        id: 'kyrylivska',
+        name: 'Кирилівська',
+        x: 398, y: 145,
+        prompt: 'Палеолітична стоянка в межах сучасного Києва, досліджена Вікентієм Хвойкою; виявлено різьблені бивні мамонта.',
+        note: 'Кирилівська стоянка розташована на Подолі в Києві; її відкриття у 1893 р. стало важливою віхою української археології.'
+      },
+      {
+        id: 'trypillia',
+        name: 'Трипілля / Небелівка',
+        x: 356, y: 205,
+        prompt: 'Осередок хліборобської культури мідно-кам’яного віку (енеоліту) з мальованою керамікою, двоповерховими житлами та поселеннями-протомістами.',
+        note: 'Трипільська культура (V–III тис. до н. е.) уславилася мальованою керамікою та гігантськими поселеннями на Правобережжі й Черкащині (зокрема Небелівка, Майданецьке, Тальянки).'
+      },
+      {
+        id: 'kamyana',
+        name: 'Кам’яна Могила',
+        x: 562, y: 312,
+        prompt: 'Унікальна пам’ятка первісного мистецтва в Приазов’ї з тисячами наскельних зображень (петрогліфів) на піщаникових плитах.',
+        note: 'Кам’яна Могила поблизу Мелітополя (Запорізька область) — прадавнє святилище з петрогліфами від пізнього палеоліту до доби бронзи.'
+      },
+      {
+        id: 'solokha',
+        name: 'Солоха / Чортомлик',
+        x: 492, y: 274,
+        prompt: 'Царські скіфські кургани Нижнього Подніпров’я, де виявлено шедеври ювелірного мистецтва — зокрема золотий гребінь і срібну амфору.',
+        note: 'Кургани Солоха, Чортомлик і Товста Могила в Нижньому Подніпров’ї належали скіфській знаті та містили розкішні поховання.'
+      },
+      {
+        id: 'tira',
+        name: 'Тіра',
+        x: 314, y: 344,
+        prompt: 'Античний грецький поліс, заснований вихідцями з Мілета в гирлі Дністра.',
+        note: 'Тіра розташовувалася в гирлі Дністра (сучасний Білгород-Дністровський) і була значним центром торгівлі зерном.'
+      },
+      {
+        id: 'olvia',
+        name: 'Ольвія',
+        x: 382, y: 332,
+        prompt: 'Великий античний поліс у пониззі Південного Бугу, назва якого з давньогрецької перекладається як «Щаслива».',
+        note: 'Ольвія (Миколаївщина) — одне з наймогутніших грецьких міст-держав Північного Причорномор’я, тісно пов’язане торгівлею зі скіфами.'
+      },
+      {
+        id: 'chersonesos',
+        name: 'Херсонес',
+        x: 484, y: 422,
+        prompt: 'Демократичний античний поліс на південному заході Криму, заснований вихідцями з Гераклеї Понтійської.',
+        note: 'Херсонес Таврійський (територія сучасного Севастополя) мав унікальну сільськогосподарську округу (хору) і витримав натиск скіфів.'
+      },
+      {
+        id: 'panticapaeum',
+        name: 'Пантікапей',
+        x: 582, y: 396,
+        prompt: 'Античне місто на Керченському півострові, яке стало столицею могутнього Боспорського царства.',
+        note: 'Пантікапей (сучасна Керч) об’єднав поліси обабіч Керченської протоки в Боспорське царство — важливий експортер хліба до Греції.'
+      }
+    ];
+
+    /* =========================================================================
+       3. БАЗА ДАНИХ: ТРЕНАЖЕР НМТ (ТЕСТИ ТА ХРОНОЛОГІЯ БЕЗ ПІДКАЗОК У ТЕКСТІ)
+       ========================================================================= */
+    const TRAINER_QUESTIONS = [
+      {
+        id: 't1',
+        type: 'single',
+        prompt: 'У чому полягала суть неолітичної революції?',
+        options: [
+          'У винайденні колісного транспорту та першої писемності',
+          'У переході від привласнювального господарства до відтворювального',
+          'У появі залізної металургії та великих кочових орд',
+          'У заснуванні античних колоній на берегах Чорного моря'
+        ],
+        correct: 1,
+        explanation: 'Неолітична революція — це перехід людства від привласнювального господарства (полювання, збиральництво) до відтворювального (землеробство й скотарство).'
+      },
+      {
+        id: 't2',
+        type: 'order',
+        prompt: 'Розташуйте історичні явища та пам’ятки в правильній хронологічній послідовності (від найдавнішого до найпізнішого):',
+        items: [
+          'Мізинська стоянка мисливців на мамонтів',
+          'Розквіт трипільської землеробської культури',
+          'Заснування Пантікапея та формування Скіфської держави',
+          'Велике розселення слов’ян'
+        ],
+        correctOrder: [
+          'Мізинська стоянка мисливців на мамонтів',
+          'Розквіт трипільської землеробської культури',
+          'Заснування Пантікапея та формування Скіфської держави',
+          'Велике розселення слов’ян'
+        ],
+        explanation: 'Правильна послідовність: Мізин (пізній палеоліт) → Трипілля (енеоліт) → Пантікапей і Велика Скіфія (ранній залізний вік) → Велике розселення слов’ян (раннє середньовіччя).'
+      },
+      {
+        id: 't3',
+        type: 'single',
+        prompt: 'Який народ першим згадано в писемних джерелах на теренах сучасної України?',
+        options: ['Скіфи', 'Сармати', 'Кіммерійці', 'Гуни'],
+        correct: 2,
+        explanation: 'Кіммерійці — перші кочові племена Північного Причорномор’я, чию назву зафіксовано в писемних джерелах (зокрема у Гомера та в ассирійських хроніках).'
+      },
+      {
+        id: 't4',
+        type: 'single',
+        prompt: 'Який давньогрецький автор залишив найдетальніший опис природи, звичаїв і суспільного устрою скіфів?',
+        options: ['Фукідід', 'Геродот', 'Арістотель', 'Плутарх'],
+        correct: 1,
+        explanation: 'Геродот у своїй «Історії» описав землі Великої Скіфії, її племена та похід перського царя Дарія І.'
+      },
+      {
+        id: 't5',
+        type: 'order',
+        prompt: 'Установіть хронологічну послідовність панування народів у степах Північного Причорномор’я:',
+        items: [
+          'Панування кіммерійців',
+          'Утворення Великої Скіфії',
+          'Прихід сарматів у причорноморські степи',
+          'Навала гунів'
+        ],
+        correctOrder: [
+          'Панування кіммерійців',
+          'Утворення Великої Скіфії',
+          'Прихід сарматів у причорноморські степи',
+          'Навала гунів'
+        ],
+        explanation: 'Класична послідовність степових хвиль: кіммерійці → скіфи → сармати → гуни.'
+      },
+      {
+        id: 't6',
+        type: 'single',
+        prompt: 'Який археолог відкрив і першим дослідив трипільську культуру, а також Кирилівську стоянку в Києві?',
+        options: ['Борис Мозолевський', 'Вікентій Хвойка', 'Микола Макаренко', 'Олексій Тереножкін'],
+        correct: 1,
+        explanation: 'Вікентій Хвойка відкрив Кирилівську стоянку (1893) та трипільську культуру (1896).'
+      },
+      {
+        id: 't7',
+        type: 'single',
+        prompt: 'Яка з наведених пам’яток є видатним зразком ювелірного мистецтва скіфів, знайденим у кургані Товста Могила?',
+        options: ['Меандровий браслет із бивня', 'Золота пектораль', 'Мармурова плита з декретом', 'Фрагмент мальованого біноклеподібного посуду'],
+        correct: 1,
+        explanation: 'Золоту пектораль (нагрудну прикрасу скіфського царя) знайшла експедиція Бориса Мозолевського в кургані Товста Могила.'
+      },
+      {
+        id: 't8',
+        type: 'single',
+        prompt: 'Яке східнослов’янське об’єднання, за свідченням візантійських авторів, мешкало між Дніпром і Дністром та вважається безпосереднім предком українців?',
+        options: ['Анти', 'Венеди', 'Склавини', 'Західні слов’яни'],
+        correct: 0,
+        explanation: 'Антський племінний союз мешкав у Середньому Подніпров’ї та Причорномор’ї; саме з антами пов’язують формування українського етносу.'
+      },
+      {
+        id: 't9',
+        type: 'single',
+        prompt: 'Яке античне місто було столицею Боспорського царства?',
+        options: ['Ольвія', 'Тіра', 'Херсонес', 'Пантікапей'],
+        correct: 3,
+        explanation: 'Пантікапей (сучасна Керч) став столицею Боспорського царства, що об’єднало поліси по обидва береги Керченської протоки.'
+      },
+      {
+        id: 't10',
+        type: 'order',
+        prompt: 'Розташуйте археологічні пам’ятки в порядку їхнього виникнення (від найдавнішої до пізнішої):',
+        items: [
+          'Стоянка в Королевому',
+          'Поховання неандертальців у Киїк-Кобі',
+          'Мізинська стоянка',
+          'Курган Товста Могила'
+        ],
+        correctOrder: [
+          'Стоянка в Королевому',
+          'Поховання неандертальців у Киїк-Кобі',
+          'Мізинська стоянка',
+          'Курган Товста Могила'
+        ],
+        explanation: 'Королево (ранній палеоліт) → Киїк-Коба (середній палеоліт) → Мізин (пізній палеоліт) → Товста Могила (ранній залізний вік, скіфи).'
+      },
+      {
+        id: 't11',
+        type: 'single',
+        prompt: 'Які риси були притаманні господарству й побуту трипільців?',
+        options: [
+          'Кочове скотарство та використання залізних плугів',
+          'Перелогове землеробство, двоповерхові глинобитні житла, мальована кераміка',
+          'Монополія на морську торгівлю вином та оливковою олією',
+          'Полювання на мамонтів і спорудження жител із бивнів'
+        ],
+        correct: 1,
+        explanation: 'Трипільці були осілими хліборобами, будували двоповерхові глинобитні будинки та виготовляли високохудожню мальовану кераміку.'
+      },
+      {
+        id: 't12',
+        type: 'single',
+        prompt: 'Який кочовий народ витіснив скіфів із більшої частини степів Північного Причорномор’я та славився важкою кіннотою?',
+        options: ['Кіммерійці', 'Сармати', 'Тюрки', 'Авари'],
+        correct: 1,
+        explanation: 'Сармати (іраномовні кочовики) витіснили скіфів із причорноморських степів, після чого скіфи закріпилися переважно в Криму (Мала Скіфія).'
+      },
+      {
+        id: 't13',
+        type: 'single',
+        prompt: 'Який народ першим на території сучасної України почав виплавляти й обробляти залізо?',
+        options: ['Кіммерійці', 'Скіфи', 'Сармати', 'Трипільці'],
+        correct: 0,
+        explanation: 'Кіммерійці — перші кочові племена на теренах України, які започаткували ранній залізний вік, виготовляючи залізну зброю (мечі, кинджали, наконечники стріл) та кінську збрую.'
+      },
+      {
+        id: 't14',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Геродот',
+        sourceQuote: 'У них немає ні міст, ні укріплень, свої житла вони возять із собою, усі вони — кінні стрільці з лука, і живуть не з землеробства, а зі скотарства...',
+        prompt: 'Про який народ, що панував у північнопричорноморських степах, писав давньогрецький історик Геродот?',
+        options: ['Скіфів', 'Кіммерійців', 'Антів', 'Трипільців'],
+        correct: 0,
+        explanation: 'Цей уривок з «Історії» Геродота описує спосіб життя скіфів-кочовиків (царських скіфів), які створили Велику Скіфію.'
+      },
+      {
+        id: 't15',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Античні колонії',
+        sourceQuote: 'Заснована вихідцями з Мілета на правому березі Бузького лиману, ця держава славилася своїм портом, карбуванням власної монети та жвавою торгівлею хлібом, рибою і рабами зі скіфами...',
+        prompt: 'Яке античне місто-державу описано в наведеному уривку?',
+        options: ['Ольвію', 'Херсонес', 'Пантікапей', 'Тіру'],
+        correct: 0,
+        explanation: 'Ольвія («Щаслива») розташовувалася на правому березі Бузького лиману (сучасна Миколаївщина) і була одним із найбільших полісів Північного Причорномор’я.'
+      },
+      {
+        id: 't16',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Гомер «Одіссея»',
+        sourceQuote: 'Там країна і місто мужів ..., вкриті млою та хмарами. Ніколи не освітлює їх своїм промінням сяюче сонце...',
+        prompt: 'Про який народ, згаданий в «Одіссеї» Гомера, ідеться в уривку?',
+        options: ['Кіммерійців', 'Сарматів', 'Готів', 'Гунів'],
+        correct: 0,
+        explanation: 'Кіммерійці — перший народ на території України, чия назва зафіксована в писемних джерелах (зокрема в «Одіссеї» Гомера та ассирійських хроніках).'
+      },
+      {
+        id: 't17',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Про кочовиків',
+        sourceQuote: 'Жінки їздять верхи, стріляють з лука, кидають дротики, сидячи на конях, і б’ються з ворогами, доки вони дівчата; вони не виходять заміж, поки не вб’ють трьох ворогів...',
+        prompt: 'Характерну рису суспільного ладу якого народу (пережитки матріархату) описано в уривку?',
+        options: ['Сарматів', 'Гунів', 'Трипільців', 'Склавинів'],
+        correct: 0,
+        explanation: 'У сарматів жінки брали активну участь у військових походах і громадському житті, що породило античні легенди про амазонок.'
+      },
+      {
+        id: 't18',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Прокопій Кесарійський',
+        sourceQuote: 'Ці племена ... не підлягають одній людині, а здавна живуть у народоправстві (демократії), і через те про все, що для них корисне чи шкідливе, вони радяться спільно...',
+        prompt: 'Про які ранньослов’янські племінні об’єднання (згадані у візантійських джерелах) ідеться?',
+        options: ['Склавинів і антів', 'Венедів і гунів', 'Готів і сарматів', 'Кіммерійців і скіфів'],
+        correct: 0,
+        explanation: 'Візантійський історик VI ст. Прокопій Кесарійський у праці «Війна з готами» описував демократичний устрій слов’янських союзів — антів і склавинів.'
+      },
+      {
+        id: 't19',
+        type: 'single',
+        sourceLabel: 'Історичне джерело • Грецька колонізація',
+        sourceQuote: 'Місто, засноване вихідцями з Гераклеї Понтійської на південно-західному узбережжі Кримського півострова, стало єдиною дорійською колонією в регіоні...',
+        prompt: 'Яке античне місто-державу описано в тексті?',
+        options: ['Херсонес', 'Пантікапей', 'Ольвія', 'Феодосія'],
+        correct: 0,
+        explanation: 'Херсонес Таврійський (поблизу сучасного Севастополя) — єдина дорійська колонія в Північному Причорномор’ї, заснована вихідцями з Гераклеї Понтійської.'
+      },
+      {
+        id: 't20',
+        type: 'single',
+        prompt: 'Із якою археологічною культурою або епохою пов’язана знаменита пектораль із кургану Товста Могила?',
+        options: ['Скіфською культурою', 'Трипільською культурою', 'Ямною культурою', 'Кіммерійською культурою'],
+        correct: 0,
+        explanation: 'Золота пектораль із кургану Товста Могила (Дніпропетровщина) — шедевр скіфського «звіриного стилю», знайдений експедицією Бориса Мозолевського у 1971 році.'
+      }
+    ];
+
+    /* =========================================================================
+       4. БАЗА ДАНИХ: ДОВІДНИК ТЕМИ 2
+       ========================================================================= */
+    const HANDBOOK_CARDS = [
+      {
+        tag: 'Кам’яний вік',
+        title: 'Періодизація та стоянки',
+        text: 'Палеоліт (привласнювальне господарство): Королево (ранній), Киїк-Коба (середній, неандертальці), Мізин і Кирилівська (пізній, кроманьйонці). Мезоліт: винайдення лука та стріл. Неоліт: неолітична революція — перехід до відтворювального господарства.'
+      },
+      {
+        tag: 'Енеоліт',
+        title: 'Трипільська культура',
+        text: 'Відкрита В. Хвойкою. Землеробство й скотарство, протоміста (Майданецьке, Тальянки, Небелівка), двоповерхові глинобитні житла, спіральний орнамент мальованої кераміки, глиняні жіночі статуетки.'
+      },
+      {
+        tag: 'Ранній залізний вік',
+        title: 'Кіммерійці',
+        text: 'Перші кочовики на теренах України, відомі з писемних джерел (Гомер, ассирійські тексти). Опанували залізну зброю, вели грабіжницькі походи до Передньої Азії.'
+      },
+      {
+        tag: 'Ранній залізний вік',
+        title: 'Скіфи',
+        text: 'Іраномовні кочовики, описані Геродотом. Утворили Велику Скіфію. Скіфські кургани: Солоха, Чортомлик, Товста Могила (золота пектораль, Б. Мозолевський). Стиль мистецтва — «звіриний стиль».'
+      },
+      {
+        tag: 'Ранній залізний вік',
+        title: 'Сармати',
+        text: 'Витіснили скіфів у причорноморських степах. Мали важку кінноту, воювали списами та довгими мечами. У суспільстві помітну роль відігравали жінки-воїтельки.'
+      },
+      {
+        tag: 'Античність',
+        title: 'Античні міста-держави',
+        text: 'Грецька колонізація Північного Причорномор’я. Тіра (гирло Дністра), Ольвія (Південний Буг), Херсонес Таврійський (Пд.-Зх. Крим), Пантікапей (Керченський п-ів, столиця Боспорського царства).'
+      },
+      {
+        tag: 'Слов’яни',
+        title: 'Велике розселення слов’ян',
+        text: 'Розселення на теренах Європи. Виокремлюють три гілки: венеди, склавини та анти. Антський союз у Середньому Подніпров’ї вважають безпосереднім предком українського народу.'
+      }
+    ];
+
+    /* =========================================================================
+       5. СТАН ГРИ ТА LOCALSTORAGE
+       ========================================================================= */
+    const STORAGE_KEY = 'chronograph_steppe_nmt_v2';
+
+    const defaultStats = () => ({
+      bestMapScore: 0,
+      trainerAnswered: 0,
+      trainerCorrect: 0,
+      soundEnabled: true
+    });
+
+    let stats = loadStats();
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultStats(), ...JSON.parse(raw) } : defaultStats();
+      } catch (_) {
+        return defaultStats();
+      }
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       6. НАВІГАЦІЯ ВКЛАДКАМИ
+       ========================================================================= */
+    function switchTab(tabName) {
+      ['map', 'trainer', 'handbook', 'progress'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+          active ? 'bg-terracotta text-parchment shadow-sm' : 'text-ink hover:bg-white/75'
+        }`;
+      });
+      if (tabName === 'handbook') renderHandbook();
+      if (tabName === 'progress') renderProgress();
+    }
+
+    /* =========================================================================
+       7. ЛОГІКА РЕЖИМУ «КАРТА (3 ЖИТТЯ)»
+       ========================================================================= */
+    let mapState = {
+      queue: [],
+      index: 0,
+      lives: 3,
+      score: 0,
+      streak: 0,
+      answered: false,
+      lastPickedId: null,
+      lastCorrect: false
+    };
+
+    function startMapGame() {
+      mapState = {
+        queue: shuffleArray(MAP_SITES),
+        index: 0,
+        lives: 3,
+        score: 0,
+        streak: 0,
+        answered: false,
+        lastPickedId: null,
+        lastCorrect: false
+      };
+      document.getElementById('mapPlayArea').classList.remove('hidden');
+      document.getElementById('mapSummaryArea').classList.add('hidden');
+      renderMapRound();
+    }
+
+    function renderMapHUD() {
+      const livesEl = document.getElementById('mapLives');
+      let hearts = '';
+      for (let i = 0; i < 3; i++) {
+        hearts += `<span class="${i < mapState.lives ? 'opacity-100' : 'opacity-25 grayscale'}">❤️</span>`;
+      }
+      livesEl.innerHTML = hearts;
+      document.getElementById('mapScore').textContent = mapState.score;
+      document.getElementById('mapStreak').textContent = mapState.streak;
+      document.getElementById('mapRoundLabel').textContent = `Раунд ${Math.min(mapState.index + 1, mapState.queue.length)} / ${mapState.queue.length}`;
+    }
+
+    function renderMapRound() {
+      renderMapHUD();
+      const target = mapState.queue[mapState.index];
+      document.getElementById('mapPrompt').textContent = target.prompt;
+
+      const fb = document.getElementById('mapFeedback');
+      fb.classList.add('hidden');
+
+      const layer = document.getElementById('mapMarkersLayer');
+      layer.innerHTML = MAP_SITES.map((site) => {
+        const isCorrectSite = mapState.answered && site.id === target.id;
+        const isWrongPicked = mapState.answered && site.id === mapState.lastPickedId && !mapState.lastCorrect;
+        const fill = isCorrectSite ? '#266B59' : isWrongPicked ? '#B42318' : '#9E3A24';
+        return `
+          <g class="map-marker" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
+            ${isCorrectSite ? `<circle r="11" fill="none" stroke="#266B59" stroke-width="2.5" class="pulse-ring" />` : ''}
+            <circle r="8.5" fill="${fill}" stroke="#FFFDF8" stroke-width="2.2" />
+            <circle r="2.6" fill="#FFFDF8" />
+            <text y="-12" text-anchor="middle" fill="#221E1B" font-size="10.5" font-weight="700" font-family="Inter, sans-serif" paint-order="stroke" stroke="#F6EEDB" stroke-width="3">${site.name}</text>
+          </g>
+        `;
+      }).join('');
+
+      layer.querySelectorAll('.map-marker').forEach((g) => {
+        g.addEventListener('click', () => handleMapGuess(g.dataset.siteId));
+      });
+
+      const quick = document.getElementById('mapQuickButtons');
+      quick.innerHTML = MAP_SITES.map((site) => {
+        const isCorrectSite = mapState.answered && site.id === target.id;
+        const isWrongPicked = mapState.answered && site.id === mapState.lastPickedId && !mapState.lastCorrect;
+        let cls = 'bg-white/90 border-bronze/25 text-ink hover:border-terracotta';
+        if (isCorrectSite) cls = 'bg-sage text-white border-sage';
+        else if (isWrongPicked) cls = 'bg-red-700 text-white border-red-700';
+        return `
+          <button type="button" data-site-id="${site.id}" class="map-qbtn btn-press px-2.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${cls}">
+            ${site.name}
+          </button>
+        `;
+      }).join('');
+
+      quick.querySelectorAll('.map-qbtn').forEach((btn) => {
+        btn.addEventListener('click', () => handleMapGuess(btn.dataset.siteId));
+      });
+    }
+
+    function handleMapGuess(siteId) {
+      if (mapState.answered) return;
+      const target = mapState.queue[mapState.index];
+      const ok = siteId === target.id;
+      mapState.answered = true;
+      mapState.lastPickedId = siteId;
+      mapState.lastCorrect = ok;
+
+      if (ok) {
+        mapState.streak += 1;
+        const bonus = (mapState.streak - 1) * 25;
+        mapState.score += 100 + bonus;
+        SoundFX.correct();
+        showToast(`Правильно! +${100 + bonus} балів`);
+      } else {
+        mapState.streak = 0;
+        mapState.lives -= 1;
+        SoundFX.wrong();
+        showToast(`Помилка! Правильна точка: ${target.name}`);
+      }
+
+      if (mapState.score > stats.bestMapScore) {
+        stats.bestMapScore = mapState.score;
+        saveStats();
+      }
+
+      renderMapRound();
+
+      const fb = document.getElementById('mapFeedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl border p-4 sm:p-5 fade-up ${
+        ok ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'
+      }`;
+
+      const isGameOver = mapState.lives <= 0 || mapState.index >= mapState.queue.length - 1;
+      fb.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-bold text-sm sm:text-base ${ok ? 'text-sage' : 'text-red-800'}">
+            ${ok ? '✓ Влучно! ' + target.name : '✕ Неточно. Правильна точка — ' + target.name}
+          </span>
+        </div>
+        <p class="text-sm text-ink/90 leading-relaxed mb-4">${target.note}</p>
+        <div class="flex justify-end">
+          <button id="mapNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">
+            ${isGameOver ? 'Переглянути підсумок' : 'Наступна точка →'}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('mapNextBtn').addEventListener('click', () => {
+        if (isGameOver) {
+          showMapSummary();
+        } else {
+          mapState.index += 1;
+          mapState.answered = false;
+          mapState.lastPickedId = null;
+          renderMapRound();
+        }
+      });
+    }
+
+    function showMapSummary() {
+      document.getElementById('mapPlayArea').classList.add('hidden');
+      const sum = document.getElementById('mapSummaryArea');
+      sum.classList.remove('hidden');
+      const won = mapState.lives > 0;
+      if (won) SoundFX.win();
+
+      sum.innerHTML = `
+        <div class="text-4xl">${won ? '🏆' : '🧭'}</div>
+        <h2 class="font-serif text-3xl font-bold text-ink">${won ? 'Експедицію успішно завершено!' : 'Життя експедиції вичерпано'}</h2>
+        <p class="text-sm text-bronze max-w-md mx-auto">
+          Ваш результат: <strong class="text-ink">${mapState.score} балів</strong> • Рекорд: <strong class="text-ink">${stats.bestMapScore} балів</strong>
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="mapReplayBtn" type="button" class="btn-press px-6 py-3 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">
+            Грати ще раз
+          </button>
+          <button id="goToTrainerBtn" type="button" class="btn-press px-6 py-3 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">
+            Перейти до Тренажера НМТ
+          </button>
+        </div>
+      `;
+
+      document.getElementById('mapReplayBtn').addEventListener('click', startMapGame);
+      document.getElementById('goToTrainerBtn').addEventListener('click', () => switchTab('trainer'));
+    }
+
+    /* =========================================================================
+       8. ЛОГІКА РЕЖИМУ «ТРЕНАЖЕР НМТ» (НАДІЙНА ХРОНОЛОГІЯ БЕЗ DRAG-AND-DROP)
+       ========================================================================= */
+    let trainerPool = shuffleArray(TRAINER_QUESTIONS);
+    let trainerIdx = 0;
+    let trainerAnswered = false;
+    let trainerSelectedSingle = null;
+    let orderAvailable = [];
+    let orderSlots = []; // до 4 вибраних елементів
+
+    function initCurrentTrainerQuestion() {
+      const q = trainerPool[trainerIdx];
+      trainerAnswered = false;
+      trainerSelectedSingle = null;
+      if (q.type === 'order') {
+        orderAvailable = shuffleArray(q.items);
+        orderSlots = [];
+      }
+    }
+
+    function renderTrainer() {
+      const q = trainerPool[trainerIdx];
+      document.getElementById('trainerProgressBadge').textContent = `Питання ${trainerIdx + 1} / ${trainerPool.length}`;
+      const card = document.getElementById('trainerCard');
+
+      if (q.type === 'single') {
+        const letters = ['А', 'Б', 'В', 'Г'];
+        const sourceBlock = q.sourceQuote ? `
+          <div class="rounded-2xl border-l-4 border-terracotta bg-parchment/90 border border-bronze/20 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-bronze mb-2">
+              <svg class="w-4 h-4 text-terracotta shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <span>${q.sourceLabel || 'Уривок з історичного джерела'}</span>
+            </div>
+            <blockquote class="font-serif italic text-base sm:text-lg text-ink/95 leading-relaxed">«${q.sourceQuote}»</blockquote>
+          </div>
+        ` : '';
+        card.innerHTML = `
+          <span class="inline-block px-3 py-1 rounded-full ${q.sourceQuote ? 'bg-gold/20 text-ink' : 'bg-terracotta/12 text-terracottaDark'} text-xs font-bold">
+            ${q.sourceQuote ? 'Робота з джерелом (1 правильна відповідь)' : 'Тест (1 правильна відповідь)'}
+          </span>
+          ${sourceBlock}
+          <h3 class="font-serif text-2xl font-bold text-ink leading-snug">${q.prompt}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${q.options.map((opt, i) => {
+              let cls = 'bg-white border-bronze/30 hover:border-terracotta';
+              if (trainerAnswered) {
+                if (i === q.correct) cls = 'bg-sage/15 border-sage text-sage font-semibold';
+                else if (i === trainerSelectedSingle && i !== q.correct) cls = 'bg-red-50 border-red-600 text-red-800';
+                else cls = 'bg-white/60 border-bronze/20 opacity-70';
+              } else if (trainerSelectedSingle === i) {
+                cls = 'bg-terracotta/10 border-terracotta ring-2 ring-terracotta/25';
+              }
+              return `
+                <button type="button" data-opt="${i}" class="tr-opt-btn btn-press text-left p-4 rounded-xl border text-sm sm:text-base transition cursor-pointer ${cls}">
+                  <span class="inline-flex w-6 h-6 rounded-full bg-sand text-ink text-xs font-bold items-center justify-center mr-2">${letters[i]}</span>
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            ${!trainerAnswered
+              ? `<button id="trCheckBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">Перевірити</button>`
+              : `<button id="trNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">Далі →</button>`
+            }
+          </div>
+          <div id="trFeedback" class="${trainerAnswered ? '' : 'hidden'} p-4 rounded-2xl border ${trainerSelectedSingle === q.correct ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'} text-sm">
+            <p class="font-bold mb-1 ${trainerSelectedSingle === q.correct ? 'text-sage' : 'text-red-800'}">
+              ${trainerSelectedSingle === q.correct ? '✓ Правильно!' : '✕ Неправильно'}
+            </p>
+            <p class="text-ink/90">${q.explanation}</p>
+          </div>
+        `;
+
+        card.querySelectorAll('.tr-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (trainerAnswered) return;
+            trainerSelectedSingle = Number(btn.dataset.opt);
+            renderTrainer();
+          });
+        });
+
+        const checkBtn = document.getElementById('trCheckBtn');
+        if (checkBtn) {
+          checkBtn.addEventListener('click', () => {
+            if (trainerSelectedSingle === null) {
+              showToast('Спершу оберіть один із варіантів відповіді.');
+              return;
+            }
+            trainerAnswered = true;
+            const ok = trainerSelectedSingle === q.correct;
+            stats.trainerAnswered += 1;
+            if (ok) {
+              stats.trainerCorrect += 1;
+              SoundFX.correct();
+            } else {
+              SoundFX.wrong();
+            }
+            saveStats();
+            renderTrainer();
+          });
+        }
+      } else {
+        // ХРОНОЛОГІЧНА ПОСЛІДОВНІСТЬ
+        const allPlaced = orderSlots.length === q.correctOrder.length;
+        const isOrderOk = trainerAnswered && orderSlots.every((val, i) => val === q.correctOrder[i]);
+
+        card.innerHTML = `
+          <span class="inline-block px-3 py-1 rounded-full bg-gold/20 text-ink text-xs font-bold">Хронологічна послідовність</span>
+          <h3 class="font-serif text-2xl font-bold text-ink leading-snug">${q.prompt}</h3>
+          <p class="text-xs sm:text-sm text-bronze">Натисніть на подію в блоці «Доступні події», щоб додати її у наступний вільний слот.</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Доступні події -->
+            <div class="rounded-2xl bg-sand/60 border border-bronze/25 p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-bronze">Доступні події</div>
+              <div id="availList" class="space-y-2">
+                ${orderAvailable.length === 0
+                  ? '<p class="text-xs text-bronze italic py-2">Усі події переміщено у ваш порядок.</p>'
+                  : orderAvailable.map((item, idx) => `
+                    <button type="button" data-avail-idx="${idx}" class="avail-btn btn-press w-full text-left p-3 rounded-xl bg-white border border-bronze/30 hover:border-terracotta text-sm font-medium text-ink transition cursor-pointer">
+                      + ${item}
+                    </button>
+                  `).join('')}
+              </div>
+            </div>
+
+            <!-- Ваш порядок (Слоти 1-4) -->
+            <div class="rounded-2xl bg-white/90 border border-bronze/25 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-ink">Ваш порядок</span>
+                <button id="orderResetBtn" type="button" class="text-xs font-semibold text-terracotta hover:underline cursor-pointer">Скинути</button>
+              </div>
+              <div class="space-y-2">
+                ${q.correctOrder.map((_, slotIdx) => {
+                  const item = orderSlots[slotIdx];
+                  let borderCls = 'border-bronze/25 bg-parchment/50';
+                  if (trainerAnswered && item) {
+                    borderCls = item === q.correctOrder[slotIdx]
+                      ? 'border-sage bg-sage/10'
+                      : 'border-red-600 bg-red-50';
+                  }
+                  if (!item) {
+                    return `
+                      <div class="p-3 rounded-xl border border-dashed border-bronze/35 text-xs text-bronze flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sand font-bold flex items-center justify-center text-ink">${slotIdx + 1}</span>
+                        <span>Вільний слот ${slotIdx + 1}</span>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${borderCls}">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 shrink-0 rounded-lg bg-sand font-bold text-xs flex items-center justify-center text-ink">${slotIdx + 1}</span>
+                        <span class="text-sm font-medium text-ink truncate sm:whitespace-normal">${item}</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-up="${slotIdx}" class="slot-up px-2 py-1 rounded-lg border border-bronze/30 bg-white hover:bg-sand text-xs font-bold cursor-pointer ${slotIdx === 0 || trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">↑</button>
+                        <button type="button" data-down="${slotIdx}" class="slot-down px-2 py-1 rounded-lg border border-bronze/30 bg-white hover:bg-sand text-xs font-bold cursor-pointer ${slotIdx === orderSlots.length - 1 || trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">↓</button>
+                        <button type="button" data-rem="${slotIdx}" class="slot-rem px-2 py-1 rounded-lg border border-terracotta/30 bg-white hover:bg-terracotta hover:text-white text-xs font-bold text-terracotta cursor-pointer ${trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            ${!trainerAnswered
+              ? `<button id="trOrderCheckBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">Перевірити</button>`
+              : `<button id="trNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">Далі →</button>`
+            }
+          </div>
+
+          <div id="trFeedback" class="${trainerAnswered ? '' : 'hidden'} p-4 rounded-2xl border ${isOrderOk ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'} text-sm space-y-2">
+            <p class="font-bold ${isOrderOk ? 'text-sage' : 'text-red-800'}">
+              ${isOrderOk ? '✓ Ідеальна послідовність!' : '✕ Порядок потребує виправлення'}
+            </p>
+            <p class="text-ink/90">${q.explanation}</p>
+            ${!isOrderOk ? `<p class="text-xs font-semibold text-ink/80">Правильно: ${q.correctOrder.join(' → ')}</p>` : ''}
+          </div>
+        `;
+
+        card.querySelectorAll('.avail-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (trainerAnswered) return;
+            const idx = Number(btn.dataset.availIdx);
+            const [picked] = orderAvailable.splice(idx, 1);
+            if (picked) orderSlots.push(picked);
+            renderTrainer();
+          });
+        });
+
+        card.querySelectorAll('.slot-up').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (trainerAnswered) return;
+            const i = Number(btn.dataset.up);
+            if (i > 0) {
+              [orderSlots[i - 1], orderSlots[i]] = [orderSlots[i], orderSlots[i - 1]];
+              renderTrainer();
+            }
+          });
+        });
+
+        card.querySelectorAll('.slot-down').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (trainerAnswered) return;
+            const i = Number(btn.dataset.down);
+            if (i < orderSlots.length - 1) {
+              [orderSlots[i + 1], orderSlots[i]] = [orderSlots[i], orderSlots[i + 1]];
+              renderTrainer();
+            }
+          });
+        });
+
+        card.querySelectorAll('.slot-rem').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (trainerAnswered) return;
+            const i = Number(btn.dataset.rem);
+            const [removed] = orderSlots.splice(i, 1);
+            if (removed) orderAvailable.push(removed);
+            renderTrainer();
+          });
+        });
+
+        document.getElementById('orderResetBtn').addEventListener('click', () => {
+          if (trainerAnswered) return;
+          orderAvailable = shuffleArray(q.items);
+          orderSlots = [];
+          renderTrainer();
+        });
+
+        const checkOrderBtn = document.getElementById('trOrderCheckBtn');
+        if (checkOrderBtn) {
+          checkOrderBtn.addEventListener('click', () => {
+            if (!allPlaced) {
+              showToast('Заповніть усі 4 слоти перед перевіркою.');
+              return;
+            }
+            trainerAnswered = true;
+            const ok = orderSlots.every((val, i) => val === q.correctOrder[i]);
+            stats.trainerAnswered += 1;
+            if (ok) {
+              stats.trainerCorrect += 1;
+              SoundFX.correct();
+            } else {
+              SoundFX.wrong();
+            }
+            saveStats();
+            renderTrainer();
+          });
+        }
+      }
+
+      const nextBtn = document.getElementById('trNextBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          trainerIdx = (trainerIdx + 1) % trainerPool.length;
+          initCurrentTrainerQuestion();
+          renderTrainer();
+        });
+      }
+    }
+
+    /* =========================================================================
+       9. ДОВІДНИК ТЕМИ 2 ТА ПРОГРЕС
+       ========================================================================= */
+    function renderHandbook() {
+      const q = (document.getElementById('handbookSearch').value || '').trim().toLowerCase();
+      const filtered = HANDBOOK_CARDS.filter((c) =>
+        `${c.tag} ${c.title} ${c.text}`.toLowerCase().includes(q)
+      );
+      document.getElementById('handbookGrid').innerHTML = filtered.map((c) => `
+        <article class="rounded-2xl bg-white/95 border border-bronze/25 p-4 flex flex-col gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">${c.tag}</span>
+          <h3 class="font-serif text-xl font-bold text-ink">${c.title}</h3>
+          <p class="text-sm text-ink/85 leading-relaxed">${c.text}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderProgress() {
+      const pct = stats.trainerAnswered > 0
+        ? Math.round((stats.trainerCorrect / stats.trainerAnswered) * 100)
+        : 0;
+      document.getElementById('progressContent').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-bronze/20 pb-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Ваш прогрес</h2>
+            <p class="text-sm text-bronze">Дані автоматично зберігаються у вашому браузері.</p>
+          </div>
+          <button id="resetStatsBtn" type="button" class="btn-press px-4 py-2 rounded-xl border border-terracotta/40 text-terracotta hover:bg-terracotta hover:text-parchment text-xs font-semibold transition cursor-pointer">
+            Скинути статистику
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Рекорд на карті</div>
+            <div class="font-serif text-4xl font-bold text-terracotta mt-2">${stats.bestMapScore}</div>
+            <div class="text-xs text-ink/60 mt-1">балів</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Точність у тренажері</div>
+            <div class="font-serif text-4xl font-bold text-sage mt-2">${pct}%</div>
+            <div class="text-xs text-ink/60 mt-1">${stats.trainerCorrect} із ${stats.trainerAnswered}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Пройдено тестів</div>
+            <div class="font-serif text-4xl font-bold text-ink mt-2">${stats.trainerAnswered}</div>
+            <div class="text-xs text-ink/60 mt-1">відповідей зафіксовано</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('resetStatsBtn').addEventListener('click', () => {
+        stats = defaultStats();
+        stats.soundEnabled = SoundFX.isEnabled();
+        saveStats();
+        renderProgress();
+        showToast('Статистику скинуто.');
+      });
+    }
+
+    /* =========================================================================
+       10. ІНІЦІАЛІЗАЦІЯ
+       ========================================================================= */
+    function syncSoundUI() {
+      SoundFX.setEnabled(stats.soundEnabled);
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !stats.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', stats.soundEnabled);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => switchTab('map'));
+    document.getElementById('mapRestartTopBtn').addEventListener('click', startMapGame);
+    document.getElementById('handbookSearch').addEventListener('input', renderHandbook);
+
+    document.getElementById('trainerShuffleBtn').addEventListener('click', () => {
+      trainerPool = shuffleArray(TRAINER_QUESTIONS);
+      trainerIdx = 0;
+      initCurrentTrainerQuestion();
+      renderTrainer();
+      showToast('Питання тренажера перемішано.');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      stats.soundEnabled = !stats.soundEnabled;
+      saveStats();
+      syncSoundUI();
+      showToast(stats.soundEnabled ? 'Звук увімкнено' : 'Звук вимкнено');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncSoundUI();
+      startMapGame();
+      initCurrentTrainerQuestion();
+      renderTrainer();
+      switchTab('map');
+    });
+  </script>
+</body>
+</html>
