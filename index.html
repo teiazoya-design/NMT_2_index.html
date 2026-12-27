@@ -1,1281 +1,1569 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Хронограф Степу: Експедиція НМТ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-          },
-          colors: {
-            parchment: '#F7F2E7',
-            sand: '#ECE2CF',
-            terracotta: '#9E3A24',
-            terracottaDark: '#732615',
-            bronze: '#855E3C',
-            ink: '#221E1B',
-            sage: '#266B59',
-            gold: '#C1861E',
-            sea: '#D5E5EA',
-            seaBorder: '#9BB7C0',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Літопис Русі: XI–XIII ст. — Гра та Перевірка (НМТ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#f5ecd7',
+                        parchmentDark: '#e6d5b3',
+                        parchmentDeep: '#d4be94',
+                        ink: '#2b1d14',
+                        inkLight: '#5a4332',
+                        cinnabar: '#9e2a22',
+                        cinnabarDark: '#741b15',
+                        gold: '#b48327',
+                        goldLight: '#d9ad52',
+                        emeraldRus: '#1f6345'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Давньоруська літописна стилізація пергаменту, кіноварі та золота */
+        body {
+            background-color: #1f150f;
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(180, 131, 39, 0.14), transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(158, 42, 34, 0.16), transparent 50%),
+                linear-gradient(180deg, #241811 0%, #160e0a 100%);
+            color: #2b1d14;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-      }
-    };
-  </script>
-  <style>
-    body {
-      background-color: #F7F2E7;
-      color: #221E1B;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(193, 134, 30, 0.09) 0%, transparent 45%),
-        radial-gradient(circle at 88% 85%, rgba(158, 58, 36, 0.08) 0%, transparent 45%);
-    }
-    .museum-card {
-      background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(244, 236, 222, 0.97) 100%);
-      box-shadow: 0 12px 28px -12px rgba(34, 30, 27, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .btn-press {
-      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-press:active {
-      transform: translateY(1px);
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up {
-      animation: fadeUp 0.28s ease-out both;
-    }
-    .map-marker {
-      cursor: pointer;
-      transition: transform 0.18s ease, filter 0.18s ease;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .map-marker:hover {
-      transform: scale(1.18);
-      filter: drop-shadow(0 3px 6px rgba(34, 30, 27, 0.3));
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(1); opacity: 0.75; }
-      100% { transform: scale(1.9); opacity: 0; }
-    }
-    .pulse-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: pulseRing 1.4s ease-out infinite;
-    }
-  </style>
+
+        .scroll-card {
+            background: linear-gradient(180deg, #f8f0df 0%, #efe2c6 100%);
+            border: 2px solid #b48327;
+            box-shadow:
+                0 18px 45px rgba(0, 0, 0, 0.55),
+                inset 0 0 0 5px rgba(180, 131, 39, 0.18),
+                inset 0 0 28px rgba(90, 67, 50, 0.15);
+        }
+
+        .chronicle-quote {
+            border-left: 4px solid #9e2a22;
+            background: rgba(230, 213, 179, 0.65);
+            font-style: italic;
+        }
+
+        .btn-rus-primary {
+            background: linear-gradient(180deg, #b6342a 0%, #861e17 100%);
+            color: #f8f0df;
+            border: 1px solid #d9ad52;
+            box-shadow: 0 4px 12px rgba(116, 27, 21, 0.35);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-rus-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-rus-secondary {
+            background: linear-gradient(180deg, #f6ecd7 0%, #e1cca4 100%);
+            color: #2b1d14;
+            border: 1px solid #b48327;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-rus-secondary:hover:not(:disabled) {
+            background: #ead7b2;
+            transform: translateY(-1px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.28s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .no-print { display: none !important; }
+            .scroll-card { box-shadow: none !important; border: 1px solid #333 !important; }
+        }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-terracottaDark">
-
-  <!-- Верхня панель -->
-  <header class="sticky top-0 z-30 border-b border-bronze/25 bg-parchment/95 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-      <button id="homeBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
-        <div class="w-10 h-10 rounded-xl bg-terracotta text-parchment flex items-center justify-center shadow-md group-hover:bg-terracottaDark transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3.5 2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="font-serif text-xl sm:text-2xl font-bold leading-none text-ink">Хронограф Степу</h1>
-          <p class="text-[11px] sm:text-xs text-bronze font-medium tracking-wide">Експедиція НМТ • Тема 2</p>
-        </div>
-      </button>
-
-      <!-- Вкладки режимів -->
-      <nav class="flex flex-wrap items-center gap-1 bg-sand/90 p-1 rounded-xl border border-bronze/20" aria-label="Режими гри">
-        <button type="button" data-tab="map" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Карта (3 життя)</button>
-        <button type="button" data-tab="trainer" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Тренажер НМТ</button>
-        <button type="button" data-tab="handbook" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Довідник Теми 2</button>
-        <button type="button" data-tab="progress" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Прогрес</button>
-      </nav>
-
-      <!-- Звук -->
-      <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-bronze/30 bg-white/80 hover:bg-sand text-ink text-xs font-semibold transition cursor-pointer" aria-label="Перемкнути звук">
-        <svg id="soundOnIcon" class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <svg id="soundOffIcon" class="w-4 h-4 text-bronze hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-        <span id="soundLabel" class="hidden sm:inline">Звук</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Сповіщення замість alert -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-gold/40 bg-ink text-parchment px-4 py-3 shadow-2xl text-sm fade-up"></div>
-
-  <!-- Основний вміст -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 space-y-6">
-
-    <!-- ==================== РЕЖИМ 1: КАРТА (3 ЖИТТЯ) ==================== -->
-    <section id="tab-map" class="space-y-5 fade-up">
-      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-5">
-          <div>
-            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Життя</span>
-            <div id="mapLives" class="flex items-center gap-1 mt-0.5 text-lg" aria-label="Залишок життів"></div>
-          </div>
-          <div class="h-8 w-px bg-bronze/20"></div>
-          <div>
-            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Рахунок</span>
-            <span id="mapScore" class="font-serif text-2xl sm:text-3xl font-bold text-ink">0</span>
-          </div>
-          <div class="h-8 w-px bg-bronze/20"></div>
-          <div>
-            <span class="block text-[11px] uppercase tracking-wider text-bronze font-semibold">Серія</span>
-            <span id="mapStreak" class="font-serif text-2xl sm:text-3xl font-bold text-terracotta">0</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <span id="mapRoundLabel" class="px-3 py-1.5 rounded-full bg-sand text-ink border border-bronze/25 text-xs font-semibold">Раунд 1 / 11</span>
-          <button id="mapRestartTopBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl border border-bronze/35 bg-white/80 hover:bg-sand text-xs font-semibold cursor-pointer">
-            Почати заново
-          </button>
-        </div>
-      </div>
-
-      <!-- Контейнер активної гри або підсумку -->
-      <div id="mapPlayArea" class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Завдання експедиції</span>
-            <span class="text-xs text-bronze font-medium">Натисніть на правильну точку на карті України</span>
-          </div>
-          <h2 id="mapPrompt" class="font-serif text-xl sm:text-2xl font-bold text-ink leading-snug"></h2>
-        </div>
-
-        <!-- Інтерактивна SVG-карта України -->
-        <div class="rounded-2xl border border-seaBorder bg-sea/70 overflow-hidden p-2 sm:p-3">
-          <svg id="ukraineSvg" viewBox="0 0 800 500" class="w-full h-auto block select-none" role="img" aria-label="Інтерактивна археологічна карта України">
-            <defs>
-              <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F6EEDB" />
-                <stop offset="100%" stop-color="#E7D8BE" />
-              </linearGradient>
-              <linearGradient id="crimeaGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#F2E7CF" />
-                <stop offset="100%" stop-color="#E0CFAF" />
-              </linearGradient>
-            </defs>
-
-            <!-- Підписи морів -->
-            <text x="415" y="425" fill="#4E6E78" font-size="14" font-family="Inter, sans-serif" font-weight="600" letter-spacing="2" opacity="0.8">ЧОРНЕ МОРЕ</text>
-            <text x="615" y="382" fill="#4E6E78" font-size="12" font-family="Inter, sans-serif" font-weight="600" letter-spacing="1.5" opacity="0.8">АЗОВСЬКЕ МОРЕ</text>
-
-            <!-- Стилізований контур материкової України -->
-            <path
-              d="M 105,155 L 155,112 L 245,98 L 325,85 L 410,60 L 490,72 L 560,108 L 625,130 L 690,152 L 732,198 L 718,248 L 665,278 L 625,305 L 585,322 L 552,330 L 520,342 L 495,355 L 458,348 L 418,340 L 380,348 L 348,368 L 325,382 L 302,350 L 278,318 L 245,300 L 195,286 L 142,292 L 95,268 L 65,235 L 72,190 Z"
-              fill="url(#landGrad)"
-              stroke="#855E3C"
-              stroke-width="2.5"
-              stroke-linejoin="round"
-            />
-
-            <!-- Кримський півострів -->
-            <path
-              d="M 488,358 L 516,356 L 546,374 L 588,395 L 570,418 L 520,442 L 478,432 L 454,412 L 468,382 Z"
-              fill="url(#crimeaGrad)"
-              stroke="#855E3C"
-              stroke-width="2.2"
-              stroke-linejoin="round"
-            />
-
-            <!-- Річки (стилізовані) -->
-            <!-- Дніпро -->
-            <path d="M 405,68 C 402,115 398,155 430,192 C 470,238 518,246 530,278 C 538,302 478,318 430,342" fill="none" stroke="#5E97AD" stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
-            <text x="458" y="218" fill="#3D6B7D" font-size="11" font-weight="600" font-style="italic">Дніпро</text>
-
-            <!-- Південний Буг -->
-            <path d="M 248,205 C 282,228 320,255 348,286 C 362,302 372,320 378,342" fill="none" stroke="#5E97AD" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
-            <text x="292" y="255" fill="#3D6B7D" font-size="10" font-weight="600" font-style="italic">Пд. Буг</text>
-
-            <!-- Дністер -->
-            <path d="M 155,212 C 198,236 242,262 276,292 C 296,310 310,336 324,358" fill="none" stroke="#5E97AD" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
-            <text x="198" y="268" fill="#3D6B7D" font-size="10" font-weight="600" font-style="italic">Дністер</text>
-
-            <!-- Шар для інтерактивних маркерів -->
-            <g id="mapMarkersLayer"></g>
-          </svg>
-        </div>
-
-        <!-- Компактний список точок для зручного натискання на смартфонах -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2" id="mapQuickButtons"></div>
-
-        <!-- Блок пояснення після кліку -->
-        <div id="mapFeedback" class="hidden rounded-2xl border p-4 sm:p-5 fade-up"></div>
-      </div>
-
-      <!-- Екран завершення карти -->
-      <div id="mapSummaryArea" class="hidden museum-card rounded-2xl border border-bronze/25 p-6 sm:p-8 text-center space-y-5 fade-up"></div>
-    </section>
-
-    <!-- ==================== РЕЖИМ 2: ТРЕНАЖЕР НМТ ==================== -->
-    <section id="tab-trainer" class="hidden space-y-5 fade-up">
-      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-bronze/20 pb-4">
-          <div>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Тренажер НМТ</h2>
-            <p class="text-xs sm:text-sm text-bronze">Змішані завдання: тести (1 з 4) та хронологічна послідовність (4 події).</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="trainerProgressBadge" class="px-3 py-1 rounded-full bg-sand text-ink border border-bronze/25 text-xs font-semibold">Питання 1 / 12</span>
-            <button id="trainerShuffleBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl border border-bronze/35 bg-white hover:bg-sand text-xs font-semibold cursor-pointer">
-              Перемішати
-            </button>
-          </div>
-        </div>
-
-        <div id="trainerCard" class="space-y-5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== РЕЖИМ 3: ДОВІДНИК ТЕМИ 2 ==================== -->
-    <section id="tab-handbook" class="hidden space-y-5 fade-up">
-      <div class="museum-card rounded-2xl border border-bronze/25 p-4 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Довідник Теми 2 НМТ</h2>
-            <p class="text-xs sm:text-sm text-bronze">Стислі опорні картки для швидкого повторення перед тестуванням.</p>
-          </div>
-          <input id="handbookSearch" type="search" placeholder="Пошук: Трипілля, скіфи, Ольвія..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white border border-bronze/30 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/35" />
-        </div>
-        <div id="handbookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- ==================== РЕЖИМ 4: ПРОГРЕС ==================== -->
-    <section id="tab-progress" class="hidden space-y-5 fade-up">
-      <div id="progressContent" class="museum-card rounded-2xl border border-bronze/25 p-5 sm:p-8 space-y-6"></div>
-    </section>
-  </main>
-
-  <footer class="border-t border-bronze/20 bg-sand/70 py-4 px-4 text-center text-xs text-bronze">
-    Хронограф Степу • Інтерактивна підготовка до НМТ з історії України (Тема 2: Стародавня історія України)
-  </footer>
-
-  <script>
-    /* =========================================================================
-       1. ЗВУКОВИЙ РУШІЙ (WEB AUDIO API)
-       ========================================================================= */
-    const SoundFX = (() => {
-      let ctx = null;
-      let enabled = true;
-
-      function getCtx() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        return ctx;
-      }
-
-      function tone(freq, dur, type = 'triangle', delay = 0, gainVal = 0.07) {
-        if (!enabled) return;
-        try {
-          const audio = getCtx();
-          if (!audio) return;
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
-          gain.gain.setValueAtTime(0.0001, audio.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(gainVal, audio.currentTime + delay + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + delay + dur);
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.start(audio.currentTime + delay);
-          osc.stop(audio.currentTime + delay + dur + 0.02);
-        } catch (_) {}
-      }
-
-      return {
-        setEnabled(val) { enabled = Boolean(val); },
-        isEnabled() { return enabled; },
-        correct() {
-          tone(523.25, 0.14, 'triangle', 0, 0.08);
-          tone(659.25, 0.18, 'triangle', 0.09, 0.08);
-        },
-        wrong() {
-          tone(220, 0.2, 'sawtooth', 0, 0.05);
-          tone(174.61, 0.24, 'sawtooth', 0.11, 0.04);
-        },
-        win() {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09, 0.075));
-        }
-      };
-    })();
-
-    /* =========================================================================
-       2. БАЗА ДАНИХ: КАРТА (11 ТОЧОК)
-       ========================================================================= */
-    const MAP_SITES = [
-      {
-        id: 'korolevo',
-        name: 'Королево',
-        x: 112, y: 235,
-        prompt: 'Найдавніша відома на території України стоянка первісної людини доби раннього палеоліту. Розташована в Закарпатті.',
-        note: 'Стоянка Королево (Закарпатська область) — найдавніша пам’ятка раннього палеоліту в Україні (близько 1 млн років тому).'
-      },
-      {
-        id: 'kyikkoba',
-        name: 'Киїк-Коба',
-        x: 528, y: 408,
-        prompt: 'Печерна стоянка неандертальців доби середнього палеоліту в гірському Криму, де знайдено одне з найдавніших поховань.',
-        note: 'Грот Киїк-Коба в Криму відомий похованням неандертальців (жінки та дитини) доби середнього палеоліту.'
-      },
-      {
-        id: 'mizyn',
-        name: 'Мізин',
-        x: 472, y: 98,
-        prompt: 'Пізньопалеолітична стоянка мисливців на мамонтів на Чернігівщині, де знайдено славетний браслет із бивня з меандровим орнаментом.',
-        note: 'Мізинська стоянка (Чернігівщина) — еталонна пам’ятка пізнього палеоліту з житлами з кісток мамонта та витворами первісного мистецтва.'
-      },
-      {
-        id: 'kyrylivska',
-        name: 'Кирилівська',
-        x: 398, y: 145,
-        prompt: 'Палеолітична стоянка в межах сучасного Києва, досліджена Вікентієм Хвойкою; виявлено різьблені бивні мамонта.',
-        note: 'Кирилівська стоянка розташована на Подолі в Києві; її відкриття у 1893 р. стало важливою віхою української археології.'
-      },
-      {
-        id: 'trypillia',
-        name: 'Трипілля / Небелівка',
-        x: 356, y: 205,
-        prompt: 'Осередок хліборобської культури мідно-кам’яного віку (енеоліту) з мальованою керамікою, двоповерховими житлами та поселеннями-протомістами.',
-        note: 'Трипільська культура (V–III тис. до н. е.) уславилася мальованою керамікою та гігантськими поселеннями на Правобережжі й Черкащині (зокрема Небелівка, Майданецьке, Тальянки).'
-      },
-      {
-        id: 'kamyana',
-        name: 'Кам’яна Могила',
-        x: 562, y: 312,
-        prompt: 'Унікальна пам’ятка первісного мистецтва в Приазов’ї з тисячами наскельних зображень (петрогліфів) на піщаникових плитах.',
-        note: 'Кам’яна Могила поблизу Мелітополя (Запорізька область) — прадавнє святилище з петрогліфами від пізнього палеоліту до доби бронзи.'
-      },
-      {
-        id: 'solokha',
-        name: 'Солоха / Чортомлик',
-        x: 492, y: 274,
-        prompt: 'Царські скіфські кургани Нижнього Подніпров’я, де виявлено шедеври ювелірного мистецтва — зокрема золотий гребінь і срібну амфору.',
-        note: 'Кургани Солоха, Чортомлик і Товста Могила в Нижньому Подніпров’ї належали скіфській знаті та містили розкішні поховання.'
-      },
-      {
-        id: 'tira',
-        name: 'Тіра',
-        x: 314, y: 344,
-        prompt: 'Античний грецький поліс, заснований вихідцями з Мілета в гирлі Дністра.',
-        note: 'Тіра розташовувалася в гирлі Дністра (сучасний Білгород-Дністровський) і була значним центром торгівлі зерном.'
-      },
-      {
-        id: 'olvia',
-        name: 'Ольвія',
-        x: 382, y: 332,
-        prompt: 'Великий античний поліс у пониззі Південного Бугу, назва якого з давньогрецької перекладається як «Щаслива».',
-        note: 'Ольвія (Миколаївщина) — одне з наймогутніших грецьких міст-держав Північного Причорномор’я, тісно пов’язане торгівлею зі скіфами.'
-      },
-      {
-        id: 'chersonesos',
-        name: 'Херсонес',
-        x: 484, y: 422,
-        prompt: 'Демократичний античний поліс на південному заході Криму, заснований вихідцями з Гераклеї Понтійської.',
-        note: 'Херсонес Таврійський (територія сучасного Севастополя) мав унікальну сільськогосподарську округу (хору) і витримав натиск скіфів.'
-      },
-      {
-        id: 'panticapaeum',
-        name: 'Пантікапей',
-        x: 582, y: 396,
-        prompt: 'Античне місто на Керченському півострові, яке стало столицею могутнього Боспорського царства.',
-        note: 'Пантікапей (сучасна Керч) об’єднав поліси обабіч Керченської протоки в Боспорське царство — важливий експортер хліба до Греції.'
-      }
-    ];
-
-    /* =========================================================================
-       3. БАЗА ДАНИХ: ТРЕНАЖЕР НМТ (ТЕСТИ ТА ХРОНОЛОГІЯ БЕЗ ПІДКАЗОК У ТЕКСТІ)
-       ========================================================================= */
-    const TRAINER_QUESTIONS = [
-      {
-        id: 't1',
-        type: 'single',
-        prompt: 'У чому полягала суть неолітичної революції?',
-        options: [
-          'У винайденні колісного транспорту та першої писемності',
-          'У переході від привласнювального господарства до відтворювального',
-          'У появі залізної металургії та великих кочових орд',
-          'У заснуванні античних колоній на берегах Чорного моря'
-        ],
-        correct: 1,
-        explanation: 'Неолітична революція — це перехід людства від привласнювального господарства (полювання, збиральництво) до відтворювального (землеробство й скотарство).'
-      },
-      {
-        id: 't2',
-        type: 'order',
-        prompt: 'Розташуйте історичні явища та пам’ятки в правильній хронологічній послідовності (від найдавнішого до найпізнішого):',
-        items: [
-          'Мізинська стоянка мисливців на мамонтів',
-          'Розквіт трипільської землеробської культури',
-          'Заснування Пантікапея та формування Скіфської держави',
-          'Велике розселення слов’ян'
-        ],
-        correctOrder: [
-          'Мізинська стоянка мисливців на мамонтів',
-          'Розквіт трипільської землеробської культури',
-          'Заснування Пантікапея та формування Скіфської держави',
-          'Велике розселення слов’ян'
-        ],
-        explanation: 'Правильна послідовність: Мізин (пізній палеоліт) → Трипілля (енеоліт) → Пантікапей і Велика Скіфія (ранній залізний вік) → Велике розселення слов’ян (раннє середньовіччя).'
-      },
-      {
-        id: 't3',
-        type: 'single',
-        prompt: 'Який народ першим згадано в писемних джерелах на теренах сучасної України?',
-        options: ['Скіфи', 'Сармати', 'Кіммерійці', 'Гуни'],
-        correct: 2,
-        explanation: 'Кіммерійці — перші кочові племена Північного Причорномор’я, чию назву зафіксовано в писемних джерелах (зокрема у Гомера та в ассирійських хроніках).'
-      },
-      {
-        id: 't4',
-        type: 'single',
-        prompt: 'Який давньогрецький автор залишив найдетальніший опис природи, звичаїв і суспільного устрою скіфів?',
-        options: ['Фукідід', 'Геродот', 'Арістотель', 'Плутарх'],
-        correct: 1,
-        explanation: 'Геродот у своїй «Історії» описав землі Великої Скіфії, її племена та похід перського царя Дарія І.'
-      },
-      {
-        id: 't5',
-        type: 'order',
-        prompt: 'Установіть хронологічну послідовність панування народів у степах Північного Причорномор’я:',
-        items: [
-          'Панування кіммерійців',
-          'Утворення Великої Скіфії',
-          'Прихід сарматів у причорноморські степи',
-          'Навала гунів'
-        ],
-        correctOrder: [
-          'Панування кіммерійців',
-          'Утворення Великої Скіфії',
-          'Прихід сарматів у причорноморські степи',
-          'Навала гунів'
-        ],
-        explanation: 'Класична послідовність степових хвиль: кіммерійці → скіфи → сармати → гуни.'
-      },
-      {
-        id: 't6',
-        type: 'single',
-        prompt: 'Який археолог відкрив і першим дослідив трипільську культуру, а також Кирилівську стоянку в Києві?',
-        options: ['Борис Мозолевський', 'Вікентій Хвойка', 'Микола Макаренко', 'Олексій Тереножкін'],
-        correct: 1,
-        explanation: 'Вікентій Хвойка відкрив Кирилівську стоянку (1893) та трипільську культуру (1896).'
-      },
-      {
-        id: 't7',
-        type: 'single',
-        prompt: 'Яка з наведених пам’яток є видатним зразком ювелірного мистецтва скіфів, знайденим у кургані Товста Могила?',
-        options: ['Меандровий браслет із бивня', 'Золота пектораль', 'Мармурова плита з декретом', 'Фрагмент мальованого біноклеподібного посуду'],
-        correct: 1,
-        explanation: 'Золоту пектораль (нагрудну прикрасу скіфського царя) знайшла експедиція Бориса Мозолевського в кургані Товста Могила.'
-      },
-      {
-        id: 't8',
-        type: 'single',
-        prompt: 'Яке східнослов’янське об’єднання, за свідченням візантійських авторів, мешкало між Дніпром і Дністром та вважається безпосереднім предком українців?',
-        options: ['Анти', 'Венеди', 'Склавини', 'Західні слов’яни'],
-        correct: 0,
-        explanation: 'Антський племінний союз мешкав у Середньому Подніпров’ї та Причорномор’ї; саме з антами пов’язують формування українського етносу.'
-      },
-      {
-        id: 't9',
-        type: 'single',
-        prompt: 'Яке античне місто було столицею Боспорського царства?',
-        options: ['Ольвія', 'Тіра', 'Херсонес', 'Пантікапей'],
-        correct: 3,
-        explanation: 'Пантікапей (сучасна Керч) став столицею Боспорського царства, що об’єднало поліси по обидва береги Керченської протоки.'
-      },
-      {
-        id: 't10',
-        type: 'order',
-        prompt: 'Розташуйте археологічні пам’ятки в порядку їхнього виникнення (від найдавнішої до пізнішої):',
-        items: [
-          'Стоянка в Королевому',
-          'Поховання неандертальців у Киїк-Кобі',
-          'Мізинська стоянка',
-          'Курган Товста Могила'
-        ],
-        correctOrder: [
-          'Стоянка в Королевому',
-          'Поховання неандертальців у Киїк-Кобі',
-          'Мізинська стоянка',
-          'Курган Товста Могила'
-        ],
-        explanation: 'Королево (ранній палеоліт) → Киїк-Коба (середній палеоліт) → Мізин (пізній палеоліт) → Товста Могила (ранній залізний вік, скіфи).'
-      },
-      {
-        id: 't11',
-        type: 'single',
-        prompt: 'Які риси були притаманні господарству й побуту трипільців?',
-        options: [
-          'Кочове скотарство та використання залізних плугів',
-          'Перелогове землеробство, двоповерхові глинобитні житла, мальована кераміка',
-          'Монополія на морську торгівлю вином та оливковою олією',
-          'Полювання на мамонтів і спорудження жител із бивнів'
-        ],
-        correct: 1,
-        explanation: 'Трипільці були осілими хліборобами, будували двоповерхові глинобитні будинки та виготовляли високохудожню мальовану кераміку.'
-      },
-      {
-        id: 't12',
-        type: 'single',
-        prompt: 'Який кочовий народ витіснив скіфів із більшої частини степів Північного Причорномор’я та славився важкою кіннотою?',
-        options: ['Кіммерійці', 'Сармати', 'Тюрки', 'Авари'],
-        correct: 1,
-        explanation: 'Сармати (іраномовні кочовики) витіснили скіфів із причорноморських степів, після чого скіфи закріпилися переважно в Криму (Мала Скіфія).'
-      },
-      {
-        id: 't13',
-        type: 'single',
-        prompt: 'Який народ першим на території сучасної України почав виплавляти й обробляти залізо?',
-        options: ['Кіммерійці', 'Скіфи', 'Сармати', 'Трипільці'],
-        correct: 0,
-        explanation: 'Кіммерійці — перші кочові племена на теренах України, які започаткували ранній залізний вік, виготовляючи залізну зброю (мечі, кинджали, наконечники стріл) та кінську збрую.'
-      },
-      {
-        id: 't14',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Геродот',
-        sourceQuote: 'У них немає ні міст, ні укріплень, свої житла вони возять із собою, усі вони — кінні стрільці з лука, і живуть не з землеробства, а зі скотарства...',
-        prompt: 'Про який народ, що панував у північнопричорноморських степах, писав давньогрецький історик Геродот?',
-        options: ['Скіфів', 'Кіммерійців', 'Антів', 'Трипільців'],
-        correct: 0,
-        explanation: 'Цей уривок з «Історії» Геродота описує спосіб життя скіфів-кочовиків (царських скіфів), які створили Велику Скіфію.'
-      },
-      {
-        id: 't15',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Античні колонії',
-        sourceQuote: 'Заснована вихідцями з Мілета на правому березі Бузького лиману, ця держава славилася своїм портом, карбуванням власної монети та жвавою торгівлею хлібом, рибою і рабами зі скіфами...',
-        prompt: 'Яке античне місто-державу описано в наведеному уривку?',
-        options: ['Ольвію', 'Херсонес', 'Пантікапей', 'Тіру'],
-        correct: 0,
-        explanation: 'Ольвія («Щаслива») розташовувалася на правому березі Бузького лиману (сучасна Миколаївщина) і була одним із найбільших полісів Північного Причорномор’я.'
-      },
-      {
-        id: 't16',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Гомер «Одіссея»',
-        sourceQuote: 'Там країна і місто мужів ..., вкриті млою та хмарами. Ніколи не освітлює їх своїм промінням сяюче сонце...',
-        prompt: 'Про який народ, згаданий в «Одіссеї» Гомера, ідеться в уривку?',
-        options: ['Кіммерійців', 'Сарматів', 'Готів', 'Гунів'],
-        correct: 0,
-        explanation: 'Кіммерійці — перший народ на території України, чия назва зафіксована в писемних джерелах (зокрема в «Одіссеї» Гомера та ассирійських хроніках).'
-      },
-      {
-        id: 't17',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Про кочовиків',
-        sourceQuote: 'Жінки їздять верхи, стріляють з лука, кидають дротики, сидячи на конях, і б’ються з ворогами, доки вони дівчата; вони не виходять заміж, поки не вб’ють трьох ворогів...',
-        prompt: 'Характерну рису суспільного ладу якого народу (пережитки матріархату) описано в уривку?',
-        options: ['Сарматів', 'Гунів', 'Трипільців', 'Склавинів'],
-        correct: 0,
-        explanation: 'У сарматів жінки брали активну участь у військових походах і громадському житті, що породило античні легенди про амазонок.'
-      },
-      {
-        id: 't18',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Прокопій Кесарійський',
-        sourceQuote: 'Ці племена ... не підлягають одній людині, а здавна живуть у народоправстві (демократії), і через те про все, що для них корисне чи шкідливе, вони радяться спільно...',
-        prompt: 'Про які ранньослов’янські племінні об’єднання (згадані у візантійських джерелах) ідеться?',
-        options: ['Склавинів і антів', 'Венедів і гунів', 'Готів і сарматів', 'Кіммерійців і скіфів'],
-        correct: 0,
-        explanation: 'Візантійський історик VI ст. Прокопій Кесарійський у праці «Війна з готами» описував демократичний устрій слов’янських союзів — антів і склавинів.'
-      },
-      {
-        id: 't19',
-        type: 'single',
-        sourceLabel: 'Історичне джерело • Грецька колонізація',
-        sourceQuote: 'Місто, засноване вихідцями з Гераклеї Понтійської на південно-західному узбережжі Кримського півострова, стало єдиною дорійською колонією в регіоні...',
-        prompt: 'Яке античне місто-державу описано в тексті?',
-        options: ['Херсонес', 'Пантікапей', 'Ольвія', 'Феодосія'],
-        correct: 0,
-        explanation: 'Херсонес Таврійський (поблизу сучасного Севастополя) — єдина дорійська колонія в Північному Причорномор’ї, заснована вихідцями з Гераклеї Понтійської.'
-      },
-      {
-        id: 't20',
-        type: 'single',
-        prompt: 'Із якою археологічною культурою або епохою пов’язана знаменита пектораль із кургану Товста Могила?',
-        options: ['Скіфською культурою', 'Трипільською культурою', 'Ямною культурою', 'Кіммерійською культурою'],
-        correct: 0,
-        explanation: 'Золота пектораль із кургану Товста Могила (Дніпропетровщина) — шедевр скіфського «звіриного стилю», знайдений експедицією Бориса Мозолевського у 1971 році.'
-      }
-    ];
-
-    /* =========================================================================
-       4. БАЗА ДАНИХ: ДОВІДНИК ТЕМИ 2
-       ========================================================================= */
-    const HANDBOOK_CARDS = [
-      {
-        tag: 'Кам’яний вік',
-        title: 'Періодизація та стоянки',
-        text: 'Палеоліт (привласнювальне господарство): Королево (ранній), Киїк-Коба (середній, неандертальці), Мізин і Кирилівська (пізній, кроманьйонці). Мезоліт: винайдення лука та стріл. Неоліт: неолітична революція — перехід до відтворювального господарства.'
-      },
-      {
-        tag: 'Енеоліт',
-        title: 'Трипільська культура',
-        text: 'Відкрита В. Хвойкою. Землеробство й скотарство, протоміста (Майданецьке, Тальянки, Небелівка), двоповерхові глинобитні житла, спіральний орнамент мальованої кераміки, глиняні жіночі статуетки.'
-      },
-      {
-        tag: 'Ранній залізний вік',
-        title: 'Кіммерійці',
-        text: 'Перші кочовики на теренах України, відомі з писемних джерел (Гомер, ассирійські тексти). Опанували залізну зброю, вели грабіжницькі походи до Передньої Азії.'
-      },
-      {
-        tag: 'Ранній залізний вік',
-        title: 'Скіфи',
-        text: 'Іраномовні кочовики, описані Геродотом. Утворили Велику Скіфію. Скіфські кургани: Солоха, Чортомлик, Товста Могила (золота пектораль, Б. Мозолевський). Стиль мистецтва — «звіриний стиль».'
-      },
-      {
-        tag: 'Ранній залізний вік',
-        title: 'Сармати',
-        text: 'Витіснили скіфів у причорноморських степах. Мали важку кінноту, воювали списами та довгими мечами. У суспільстві помітну роль відігравали жінки-воїтельки.'
-      },
-      {
-        tag: 'Античність',
-        title: 'Античні міста-держави',
-        text: 'Грецька колонізація Північного Причорномор’я. Тіра (гирло Дністра), Ольвія (Південний Буг), Херсонес Таврійський (Пд.-Зх. Крим), Пантікапей (Керченський п-ів, столиця Боспорського царства).'
-      },
-      {
-        tag: 'Слов’яни',
-        title: 'Велике розселення слов’ян',
-        text: 'Розселення на теренах Європи. Виокремлюють три гілки: венеди, склавини та анти. Антський союз у Середньому Подніпров’ї вважають безпосереднім предком українського народу.'
-      }
-    ];
-
-    /* =========================================================================
-       5. СТАН ГРИ ТА LOCALSTORAGE
-       ========================================================================= */
-    const STORAGE_KEY = 'chronograph_steppe_nmt_v2';
-
-    const defaultStats = () => ({
-      bestMapScore: 0,
-      trainerAnswered: 0,
-      trainerCorrect: 0,
-      soundEnabled: true
-    });
-
-    let stats = loadStats();
-
-    function loadStats() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultStats(), ...JSON.parse(raw) } : defaultStats();
-      } catch (_) {
-        return defaultStats();
-      }
-    }
-
-    function saveStats() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
-      } catch (_) {}
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    /* =========================================================================
-       6. НАВІГАЦІЯ ВКЛАДКАМИ
-       ========================================================================= */
-    function switchTab(tabName) {
-      ['map', 'trainer', 'handbook', 'progress'].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-          active ? 'bg-terracotta text-parchment shadow-sm' : 'text-ink hover:bg-white/75'
-        }`;
-      });
-      if (tabName === 'handbook') renderHandbook();
-      if (tabName === 'progress') renderProgress();
-    }
-
-    /* =========================================================================
-       7. ЛОГІКА РЕЖИМУ «КАРТА (3 ЖИТТЯ)»
-       ========================================================================= */
-    let mapState = {
-      queue: [],
-      index: 0,
-      lives: 3,
-      score: 0,
-      streak: 0,
-      answered: false,
-      lastPickedId: null,
-      lastCorrect: false
-    };
-
-    function startMapGame() {
-      mapState = {
-        queue: shuffleArray(MAP_SITES),
-        index: 0,
-        lives: 3,
-        score: 0,
-        streak: 0,
-        answered: false,
-        lastPickedId: null,
-        lastCorrect: false
-      };
-      document.getElementById('mapPlayArea').classList.remove('hidden');
-      document.getElementById('mapSummaryArea').classList.add('hidden');
-      renderMapRound();
-    }
-
-    function renderMapHUD() {
-      const livesEl = document.getElementById('mapLives');
-      let hearts = '';
-      for (let i = 0; i < 3; i++) {
-        hearts += `<span class="${i < mapState.lives ? 'opacity-100' : 'opacity-25 grayscale'}">❤️</span>`;
-      }
-      livesEl.innerHTML = hearts;
-      document.getElementById('mapScore').textContent = mapState.score;
-      document.getElementById('mapStreak').textContent = mapState.streak;
-      document.getElementById('mapRoundLabel').textContent = `Раунд ${Math.min(mapState.index + 1, mapState.queue.length)} / ${mapState.queue.length}`;
-    }
-
-    function renderMapRound() {
-      renderMapHUD();
-      const target = mapState.queue[mapState.index];
-      document.getElementById('mapPrompt').textContent = target.prompt;
-
-      const fb = document.getElementById('mapFeedback');
-      fb.classList.add('hidden');
-
-      const layer = document.getElementById('mapMarkersLayer');
-      layer.innerHTML = MAP_SITES.map((site) => {
-        const isCorrectSite = mapState.answered && site.id === target.id;
-        const isWrongPicked = mapState.answered && site.id === mapState.lastPickedId && !mapState.lastCorrect;
-        const fill = isCorrectSite ? '#266B59' : isWrongPicked ? '#B42318' : '#9E3A24';
-        return `
-          <g class="map-marker" data-site-id="${site.id}" transform="translate(${site.x}, ${site.y})">
-            ${isCorrectSite ? `<circle r="11" fill="none" stroke="#266B59" stroke-width="2.5" class="pulse-ring" />` : ''}
-            <circle r="8.5" fill="${fill}" stroke="#FFFDF8" stroke-width="2.2" />
-            <circle r="2.6" fill="#FFFDF8" />
-            <text y="-12" text-anchor="middle" fill="#221E1B" font-size="10.5" font-weight="700" font-family="Inter, sans-serif" paint-order="stroke" stroke="#F6EEDB" stroke-width="3">${site.name}</text>
-          </g>
-        `;
-      }).join('');
-
-      layer.querySelectorAll('.map-marker').forEach((g) => {
-        g.addEventListener('click', () => handleMapGuess(g.dataset.siteId));
-      });
-
-      const quick = document.getElementById('mapQuickButtons');
-      quick.innerHTML = MAP_SITES.map((site) => {
-        const isCorrectSite = mapState.answered && site.id === target.id;
-        const isWrongPicked = mapState.answered && site.id === mapState.lastPickedId && !mapState.lastCorrect;
-        let cls = 'bg-white/90 border-bronze/25 text-ink hover:border-terracotta';
-        if (isCorrectSite) cls = 'bg-sage text-white border-sage';
-        else if (isWrongPicked) cls = 'bg-red-700 text-white border-red-700';
-        return `
-          <button type="button" data-site-id="${site.id}" class="map-qbtn btn-press px-2.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${cls}">
-            ${site.name}
-          </button>
-        `;
-      }).join('');
-
-      quick.querySelectorAll('.map-qbtn').forEach((btn) => {
-        btn.addEventListener('click', () => handleMapGuess(btn.dataset.siteId));
-      });
-    }
-
-    function handleMapGuess(siteId) {
-      if (mapState.answered) return;
-      const target = mapState.queue[mapState.index];
-      const ok = siteId === target.id;
-      mapState.answered = true;
-      mapState.lastPickedId = siteId;
-      mapState.lastCorrect = ok;
-
-      if (ok) {
-        mapState.streak += 1;
-        const bonus = (mapState.streak - 1) * 25;
-        mapState.score += 100 + bonus;
-        SoundFX.correct();
-        showToast(`Правильно! +${100 + bonus} балів`);
-      } else {
-        mapState.streak = 0;
-        mapState.lives -= 1;
-        SoundFX.wrong();
-        showToast(`Помилка! Правильна точка: ${target.name}`);
-      }
-
-      if (mapState.score > stats.bestMapScore) {
-        stats.bestMapScore = mapState.score;
-        saveStats();
-      }
-
-      renderMapRound();
-
-      const fb = document.getElementById('mapFeedback');
-      fb.classList.remove('hidden');
-      fb.className = `rounded-2xl border p-4 sm:p-5 fade-up ${
-        ok ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'
-      }`;
-
-      const isGameOver = mapState.lives <= 0 || mapState.index >= mapState.queue.length - 1;
-      fb.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <span class="font-bold text-sm sm:text-base ${ok ? 'text-sage' : 'text-red-800'}">
-            ${ok ? '✓ Влучно! ' + target.name : '✕ Неточно. Правильна точка — ' + target.name}
-          </span>
-        </div>
-        <p class="text-sm text-ink/90 leading-relaxed mb-4">${target.note}</p>
-        <div class="flex justify-end">
-          <button id="mapNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">
-            ${isGameOver ? 'Переглянути підсумок' : 'Наступна точка →'}
-          </button>
-        </div>
-      `;
-
-      document.getElementById('mapNextBtn').addEventListener('click', () => {
-        if (isGameOver) {
-          showMapSummary();
-        } else {
-          mapState.index += 1;
-          mapState.answered = false;
-          mapState.lastPickedId = null;
-          renderMapRound();
-        }
-      });
-    }
-
-    function showMapSummary() {
-      document.getElementById('mapPlayArea').classList.add('hidden');
-      const sum = document.getElementById('mapSummaryArea');
-      sum.classList.remove('hidden');
-      const won = mapState.lives > 0;
-      if (won) SoundFX.win();
-
-      sum.innerHTML = `
-        <div class="text-4xl">${won ? '🏆' : '🧭'}</div>
-        <h2 class="font-serif text-3xl font-bold text-ink">${won ? 'Експедицію успішно завершено!' : 'Життя експедиції вичерпано'}</h2>
-        <p class="text-sm text-bronze max-w-md mx-auto">
-          Ваш результат: <strong class="text-ink">${mapState.score} балів</strong> • Рекорд: <strong class="text-ink">${stats.bestMapScore} балів</strong>
-        </p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button id="mapReplayBtn" type="button" class="btn-press px-6 py-3 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">
-            Грати ще раз
-          </button>
-          <button id="goToTrainerBtn" type="button" class="btn-press px-6 py-3 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">
-            Перейти до Тренажера НМТ
-          </button>
-        </div>
-      `;
-
-      document.getElementById('mapReplayBtn').addEventListener('click', startMapGame);
-      document.getElementById('goToTrainerBtn').addEventListener('click', () => switchTab('trainer'));
-    }
-
-    /* =========================================================================
-       8. ЛОГІКА РЕЖИМУ «ТРЕНАЖЕР НМТ» (НАДІЙНА ХРОНОЛОГІЯ БЕЗ DRAG-AND-DROP)
-       ========================================================================= */
-    let trainerPool = shuffleArray(TRAINER_QUESTIONS);
-    let trainerIdx = 0;
-    let trainerAnswered = false;
-    let trainerSelectedSingle = null;
-    let orderAvailable = [];
-    let orderSlots = []; // до 4 вибраних елементів
-
-    function initCurrentTrainerQuestion() {
-      const q = trainerPool[trainerIdx];
-      trainerAnswered = false;
-      trainerSelectedSingle = null;
-      if (q.type === 'order') {
-        orderAvailable = shuffleArray(q.items);
-        orderSlots = [];
-      }
-    }
-
-    function renderTrainer() {
-      const q = trainerPool[trainerIdx];
-      document.getElementById('trainerProgressBadge').textContent = `Питання ${trainerIdx + 1} / ${trainerPool.length}`;
-      const card = document.getElementById('trainerCard');
-
-      if (q.type === 'single') {
-        const letters = ['А', 'Б', 'В', 'Г'];
-        const sourceBlock = q.sourceQuote ? `
-          <div class="rounded-2xl border-l-4 border-terracotta bg-parchment/90 border border-bronze/20 p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-bronze mb-2">
-              <svg class="w-4 h-4 text-terracotta shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-              </svg>
-              <span>${q.sourceLabel || 'Уривок з історичного джерела'}</span>
+<body class="p-3 sm:p-6 font-sans">
+    <div class="max-w-5xl mx-auto">
+        <!-- Верхня панель керування -->
+        <header id="gameHeader" class="hidden no-print scroll-card rounded-2xl p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-inkLight font-semibold">Завдання</div>
+                    <div id="questionProgress" class="font-serif text-lg sm:text-xl font-bold text-ink">1/21</div>
+                </div>
+                <div class="h-8 w-px bg-gold/40"></div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-inkLight font-semibold">Щити</div>
+                    <div id="livesContainer" class="flex items-center gap-1 mt-0.5"></div>
+                </div>
+                <div class="h-8 w-px bg-gold/40"></div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-inkLight font-semibold">Рахунок</div>
+                    <div id="scoreDisplay" class="font-serif text-lg sm:text-xl font-bold text-cinnabar">0</div>
+                </div>
             </div>
-            <blockquote class="font-serif italic text-base sm:text-lg text-ink/95 leading-relaxed">«${q.sourceQuote}»</blockquote>
-          </div>
-        ` : '';
-        card.innerHTML = `
-          <span class="inline-block px-3 py-1 rounded-full ${q.sourceQuote ? 'bg-gold/20 text-ink' : 'bg-terracotta/12 text-terracottaDark'} text-xs font-bold">
-            ${q.sourceQuote ? 'Робота з джерелом (1 правильна відповідь)' : 'Тест (1 правильна відповідь)'}
-          </span>
-          ${sourceBlock}
-          <h3 class="font-serif text-2xl font-bold text-ink leading-snug">${q.prompt}</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${q.options.map((opt, i) => {
-              let cls = 'bg-white border-bronze/30 hover:border-terracotta';
-              if (trainerAnswered) {
-                if (i === q.correct) cls = 'bg-sage/15 border-sage text-sage font-semibold';
-                else if (i === trainerSelectedSingle && i !== q.correct) cls = 'bg-red-50 border-red-600 text-red-800';
-                else cls = 'bg-white/60 border-bronze/20 opacity-70';
-              } else if (trainerSelectedSingle === i) {
-                cls = 'bg-terracotta/10 border-terracotta ring-2 ring-terracotta/25';
-              }
-              return `
-                <button type="button" data-opt="${i}" class="tr-opt-btn btn-press text-left p-4 rounded-xl border text-sm sm:text-base transition cursor-pointer ${cls}">
-                  <span class="inline-flex w-6 h-6 rounded-full bg-sand text-ink text-xs font-bold items-center justify-center mr-2">${letters[i]}</span>
-                  ${opt}
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="px-3 py-1.5 rounded-xl bg-parchmentDark/80 border border-gold/50 font-mono text-sm sm:text-base font-bold text-ink">
+                    ⏳ <span id="timerDisplay">15:00</span>
+                </div>
+                <button type="button" onclick="togglePause()" class="btn-rus-secondary rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold">
+                    ⏸ Пауза
                 </button>
-              `;
-            }).join('')}
-          </div>
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            ${!trainerAnswered
-              ? `<button id="trCheckBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">Перевірити</button>`
-              : `<button id="trNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">Далі →</button>`
-            }
-          </div>
-          <div id="trFeedback" class="${trainerAnswered ? '' : 'hidden'} p-4 rounded-2xl border ${trainerSelectedSingle === q.correct ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'} text-sm">
-            <p class="font-bold mb-1 ${trainerSelectedSingle === q.correct ? 'text-sage' : 'text-red-800'}">
-              ${trainerSelectedSingle === q.correct ? '✓ Правильно!' : '✕ Неправильно'}
-            </p>
-            <p class="text-ink/90">${q.explanation}</p>
-          </div>
-        `;
+                <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="btn-rus-secondary rounded-lg px-2.5 py-1.5 text-sm font-semibold" title="Звук" aria-pressed="true">
+                    🔊
+                </button>
+                <button type="button" onclick="openHandbook()" class="btn-rus-secondary rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                    📜 Довідник
+                </button>
+                <button type="button" onclick="goHome()" class="btn-rus-secondary rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold">
+                    🏠
+                </button>
+            </div>
+        </header>
 
-        card.querySelectorAll('.tr-opt-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (trainerAnswered) return;
-            trainerSelectedSingle = Number(btn.dataset.opt);
-            renderTrainer();
-          });
-        });
+        <!-- Прогрес-бар -->
+        <div id="progressBarWrap" class="hidden no-print w-full h-2.5 bg-parchmentDark/40 rounded-full overflow-hidden mb-5 border border-gold/40">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cinnabar to-gold transition-all duration-300" style="width: 4.7%"></div>
+        </div>
 
-        const checkBtn = document.getElementById('trCheckBtn');
-        if (checkBtn) {
-          checkBtn.addEventListener('click', () => {
-            if (trainerSelectedSingle === null) {
-              showToast('Спершу оберіть один із варіантів відповіді.');
-              return;
-            }
-            trainerAnswered = true;
-            const ok = trainerSelectedSingle === q.correct;
-            stats.trainerAnswered += 1;
-            if (ok) {
-              stats.trainerCorrect += 1;
-              SoundFX.correct();
-            } else {
-              SoundFX.wrong();
-            }
-            saveStats();
-            renderTrainer();
-          });
-        }
-      } else {
-        // ХРОНОЛОГІЧНА ПОСЛІДОВНІСТЬ
-        const allPlaced = orderSlots.length === q.correctOrder.length;
-        const isOrderOk = trainerAnswered && orderSlots.every((val, i) => val === q.correctOrder[i]);
-
-        card.innerHTML = `
-          <span class="inline-block px-3 py-1 rounded-full bg-gold/20 text-ink text-xs font-bold">Хронологічна послідовність</span>
-          <h3 class="font-serif text-2xl font-bold text-ink leading-snug">${q.prompt}</h3>
-          <p class="text-xs sm:text-sm text-bronze">Натисніть на подію в блоці «Доступні події», щоб додати її у наступний вільний слот.</p>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Доступні події -->
-            <div class="rounded-2xl bg-sand/60 border border-bronze/25 p-4 space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-bronze">Доступні події</div>
-              <div id="availList" class="space-y-2">
-                ${orderAvailable.length === 0
-                  ? '<p class="text-xs text-bronze italic py-2">Усі події переміщено у ваш порядок.</p>'
-                  : orderAvailable.map((item, idx) => `
-                    <button type="button" data-avail-idx="${idx}" class="avail-btn btn-press w-full text-left p-3 rounded-xl bg-white border border-bronze/30 hover:border-terracotta text-sm font-medium text-ink transition cursor-pointer">
-                      + ${item}
-                    </button>
-                  `).join('')}
-              </div>
+        <!-- Стартовий екран -->
+        <section id="startScreen" class="scroll-card rounded-2xl p-6 sm:p-10 fade-in">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-block px-3.5 py-1 rounded-full bg-cinnabar/10 border border-cinnabar/35 text-cinnabar text-xs sm:text-sm font-semibold tracking-wide mb-3">
+                    Програма НМТ • 7 клас • П’ять князівств доби роздробленості
+                </div>
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold text-ink tracking-tight mb-3">
+                    Літопис Русі: XI–XIII ст.
+                </h1>
+                <p class="text-inkLight text-sm sm:text-base leading-relaxed mb-6">
+                    Інтерактивна гра та контрольна перевірка за темою політичної роздробленості Київської Русі
+                    (Київське, Чернігівське, Переяславське, Волинське та Галицьке князівства).
+                    <strong>21 завдання</strong> у форматі НМТ з точними літописними уривками та обов’язковим значенням правильної відповіді.
+                </p>
             </div>
 
-            <!-- Ваш порядок (Слоти 1-4) -->
-            <div class="rounded-2xl bg-white/90 border border-bronze/25 p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-ink">Ваш порядок</span>
-                <button id="orderResetBtn" type="button" class="text-xs font-semibold text-terracotta hover:underline cursor-pointer">Скинути</button>
-              </div>
-              <div class="space-y-2">
-                ${q.correctOrder.map((_, slotIdx) => {
-                  const item = orderSlots[slotIdx];
-                  let borderCls = 'border-bronze/25 bg-parchment/50';
-                  if (trainerAnswered && item) {
-                    borderCls = item === q.correctOrder[slotIdx]
-                      ? 'border-sage bg-sage/10'
-                      : 'border-red-600 bg-red-50';
-                  }
-                  if (!item) {
-                    return `
-                      <div class="p-3 rounded-xl border border-dashed border-bronze/35 text-xs text-bronze flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-sand font-bold flex items-center justify-center text-ink">${slotIdx + 1}</span>
-                        <span>Вільний слот ${slotIdx + 1}</span>
-                      </div>
-                    `;
-                  }
-                  return `
-                    <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${borderCls}">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 shrink-0 rounded-lg bg-sand font-bold text-xs flex items-center justify-center text-ink">${slotIdx + 1}</span>
-                        <span class="text-sm font-medium text-ink truncate sm:whitespace-normal">${item}</span>
-                      </div>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-up="${slotIdx}" class="slot-up px-2 py-1 rounded-lg border border-bronze/30 bg-white hover:bg-sand text-xs font-bold cursor-pointer ${slotIdx === 0 || trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">↑</button>
-                        <button type="button" data-down="${slotIdx}" class="slot-down px-2 py-1 rounded-lg border border-bronze/30 bg-white hover:bg-sand text-xs font-bold cursor-pointer ${slotIdx === orderSlots.length - 1 || trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">↓</button>
-                        <button type="button" data-rem="${slotIdx}" class="slot-rem px-2 py-1 rounded-lg border border-terracotta/30 bg-white hover:bg-terracotta hover:text-white text-xs font-bold text-terracotta cursor-pointer ${trainerAnswered ? 'opacity-30 cursor-not-allowed' : ''}">✕</button>
-                      </div>
+            <!-- Вибір режиму та таймера -->
+            <div class="bg-parchmentDark/65 border border-gold/50 rounded-xl p-4 sm:p-5 max-w-2xl mx-auto mb-7 space-y-5">
+                <div>
+                    <p class="font-serif text-lg sm:text-xl font-bold text-ink mb-2.5">Оберіть формат проходження:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="playMode" value="game" class="peer sr-only" checked onchange="syncModeUI()">
+                            <div class="p-3.5 rounded-xl border-2 border-gold/40 bg-parchment peer-checked:border-cinnabar peer-checked:bg-cinnabar/10 transition">
+                                <div class="font-bold text-ink flex items-center justify-between">
+                                    <span>Гра</span>
+                                    <span class="text-cinnabar font-serif text-sm font-bold">3 щити • розбір</span>
+                                </div>
+                                <p class="text-xs text-inkLight mt-1">Пояснення після кожного завдання, доступний довідник і звуки</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="playMode" value="test" class="peer sr-only" onchange="syncModeUI()">
+                            <div class="p-3.5 rounded-xl border-2 border-gold/40 bg-parchment peer-checked:border-cinnabar peer-checked:bg-cinnabar/10 transition">
+                                <div class="font-bold text-ink flex items-center justify-between">
+                                    <span>Перевірка / Тест</span>
+                                    <span class="text-emeraldRus font-serif text-sm font-bold">Бланк • протокол</span>
+                                </div>
+                                <p class="text-xs text-inkLight mt-1">Навігація бланком, оцінка за 12-бальною та НМТ-шкалою, звіт</p>
+                            </div>
+                        </label>
                     </div>
-                  `;
-                }).join('')}
-              </div>
+                </div>
+
+                <div>
+                    <p class="font-serif text-lg sm:text-xl font-bold text-ink mb-2.5">Оберіть тривалість таймера:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="timerMode" value="15" class="peer sr-only" checked>
+                            <div class="p-3.5 rounded-xl border-2 border-gold/40 bg-parchment peer-checked:border-cinnabar peer-checked:bg-cinnabar/10 transition">
+                                <div class="font-bold text-ink flex items-center justify-between">
+                                    <span>Швидкий літопис</span>
+                                    <span class="text-cinnabar font-serif text-lg">15 хв</span>
+                                </div>
+                                <p class="text-xs text-inkLight mt-0.5">Динамічний темп підготовки до НМТ</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="timerMode" value="30" class="peer sr-only">
+                            <div class="p-3.5 rounded-xl border-2 border-gold/40 bg-parchment peer-checked:border-cinnabar peer-checked:bg-cinnabar/10 transition">
+                                <div class="font-bold text-ink flex items-center justify-between">
+                                    <span>Повний сувій</span>
+                                    <span class="text-cinnabar font-serif text-lg">30 хв</span>
+                                </div>
+                                <p class="text-xs text-inkLight mt-0.5">Детальний аналіз цитат, дат і відповідностей</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
             </div>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            ${!trainerAnswered
-              ? `<button id="trOrderCheckBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-parchment font-semibold text-sm cursor-pointer">Перевірити</button>`
-              : `<button id="trNextBtn" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-ink text-parchment font-semibold text-sm cursor-pointer">Далі →</button>`
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="startGame()" class="btn-rus-primary rounded-xl px-8 py-3.5 font-serif text-xl font-bold">
+                    Розпочати випробування
+                </button>
+                <button type="button" onclick="openHandbook()" class="btn-rus-secondary rounded-xl px-6 py-3.5 font-serif text-lg font-bold">
+                    📜 Відкрити Довідник літописця
+                </button>
+            </div>
+        </section>
+
+        <!-- Екран гри / перевірки -->
+        <main id="gameScreen" class="hidden scroll-card rounded-2xl p-5 sm:p-8 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span id="questionTypeBadge" class="px-3 py-1 rounded-full bg-cinnabar/12 border border-cinnabar/35 text-cinnabar text-xs sm:text-sm font-bold"></span>
+                <span id="questionPointsBadge" class="text-xs sm:text-sm text-inkLight font-medium"></span>
+            </div>
+
+            <h2 id="questionText" class="font-serif text-xl sm:text-2xl font-bold text-ink leading-snug mb-4"></h2>
+            <blockquote id="questionQuote" class="hidden chronicle-quote rounded-xl p-4 mb-5 text-sm sm:text-base text-ink leading-relaxed"></blockquote>
+
+            <div id="optionsContainer" class="space-y-2.5"></div>
+
+            <!-- Бланк відповідей для режиму Перевірки -->
+            <div id="testSheetPanel" class="hidden mt-5 p-3.5 rounded-xl bg-parchmentDark/60 border border-gold/45">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-inkLight">Бланк відповідей (натисніть номер для переходу)</span>
+                    <span id="testAnsweredSummary" class="text-xs font-semibold text-cinnabar">Заповнено: 0/21</span>
+                </div>
+                <div id="testSheetGrid" class="grid grid-cols-7 sm:grid-cols-11 gap-1.5"></div>
+            </div>
+
+            <!-- Пояснення та значення правильної відповіді -->
+            <div id="feedbackBox" class="hidden mt-5 rounded-xl p-4 border-2 fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedbackIcon" class="shrink-0 mt-0.5"></div>
+                    <div class="space-y-1">
+                        <div id="feedbackTitle" class="font-serif text-lg font-bold"></div>
+                        <div id="correctAnswerText" class="font-semibold text-ink text-sm sm:text-base"></div>
+                        <p id="explanationText" class="text-inkLight text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижня панель дій -->
+            <div class="mt-6 pt-4 border-t border-gold/35 flex flex-wrap items-center justify-between gap-3">
+                <span id="validationHint" class="text-sm text-cinnabar font-medium"></span>
+                <div class="flex flex-wrap gap-2.5 ml-auto">
+                    <button id="prevBtn" type="button" onclick="prevQuestion()" class="hidden btn-rus-secondary rounded-xl px-4 py-2.5 font-semibold text-sm sm:text-base">
+                        ← Назад
+                    </button>
+                    <button id="skipBtn" type="button" onclick="skipQuestion()" class="hidden btn-rus-secondary rounded-xl px-4 py-2.5 font-semibold text-sm sm:text-base">
+                        Пропустити
+                    </button>
+                    <button id="checkBtn" type="button" onclick="checkAnswer()" class="btn-rus-primary rounded-xl px-6 py-2.5 font-semibold text-base">
+                        Перевірити відповідь
+                    </button>
+                    <button id="saveTestAnsBtn" type="button" onclick="saveAndNextInTest()" class="hidden btn-rus-primary rounded-xl px-5 py-2.5 font-semibold text-base">
+                        Зберегти й далі →
+                    </button>
+                    <button id="finishTestBtn" type="button" onclick="confirmFinishTest()" class="hidden btn-rus-secondary rounded-xl px-5 py-2.5 font-semibold text-base border-cinnabar text-cinnabar">
+                        Здати тест
+                    </button>
+                    <button id="nextBtn" type="button" onclick="nextQuestion()" class="hidden btn-rus-primary rounded-xl px-6 py-2.5 font-semibold text-base">
+                        Наступне завдання →
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Екран результатів -->
+        <section id="resultScreen" class="hidden scroll-card rounded-2xl p-6 sm:p-9 fade-in">
+            <div class="text-center mb-6">
+                <h2 id="resultTitle" class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-2"></h2>
+                <p id="resultSubtitle" class="text-inkLight text-sm sm:text-base"></p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="bg-parchmentDark/75 border border-gold/50 rounded-xl p-3 text-center">
+                    <div class="text-xs text-inkLight uppercase font-semibold">Бали НМТ</div>
+                    <div id="resScore" class="font-serif text-2xl sm:text-3xl font-bold text-cinnabar">0/42</div>
+                </div>
+                <div class="bg-parchmentDark/75 border border-gold/50 rounded-xl p-3 text-center">
+                    <div class="text-xs text-inkLight uppercase font-semibold">Оцінка (12-б.)</div>
+                    <div id="resGrade12" class="font-serif text-2xl sm:text-3xl font-bold text-gold">0/12</div>
+                </div>
+                <div class="bg-parchmentDark/75 border border-gold/50 rounded-xl p-3 text-center">
+                    <div class="text-xs text-inkLight uppercase font-semibold">Правильних</div>
+                    <div id="resCorrectCount" class="font-serif text-2xl sm:text-3xl font-bold text-emeraldRus">0/21</div>
+                </div>
+                <div class="bg-parchmentDark/75 border border-gold/50 rounded-xl p-3 text-center">
+                    <div class="text-xs text-inkLight uppercase font-semibold">Залишок часу</div>
+                    <div id="resTime" class="font-mono text-xl sm:text-2xl font-bold text-ink">00:00</div>
+                </div>
+            </div>
+
+            <!-- Протокол перевірки для вчителя -->
+            <div id="teacherReportBox" class="hidden mb-6 p-4 rounded-xl bg-parchmentDark/55 border border-gold/50">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="font-serif text-xl font-bold text-ink">Протокол перевірки</h3>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button type="button" onclick="copyReport()" class="btn-rus-secondary rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                            📋 Копіювати звіт
+                        </button>
+                        <button type="button" onclick="window.print()" class="btn-rus-secondary rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                            🖨️ Друк
+                        </button>
+                    </div>
+                </div>
+                <pre id="reportText" class="text-xs sm:text-sm font-mono whitespace-pre-wrap bg-parchment p-3 rounded-lg border border-gold/35 text-ink"></pre>
+                <p id="copyStatus" class="text-xs text-emeraldRus font-semibold mt-1.5 h-4"></p>
+            </div>
+
+            <!-- Розбір помилок і значення правильних відповідей -->
+            <div class="mb-7">
+                <h3 class="font-serif text-2xl font-bold text-ink mb-3">Розбір завдань та пояснення</h3>
+                <div id="mistakesList" class="space-y-3"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 no-print">
+                <button type="button" onclick="startGame()" class="btn-rus-primary rounded-xl px-7 py-3 font-serif text-lg font-bold">
+                    Пройти ще раз
+                </button>
+                <button type="button" onclick="openHandbook()" class="btn-rus-secondary rounded-xl px-6 py-3 font-serif text-lg font-bold">
+                    📜 Довідник літописця
+                </button>
+                <button type="button" onclick="goHome()" class="btn-rus-secondary rounded-xl px-6 py-3 font-serif text-lg font-bold">
+                    На головну
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Модальне вікно паузи -->
+    <div id="pauseOverlay" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+        <div class="scroll-card rounded-2xl p-6 sm:p-8 max-w-sm w-full text-center fade-in">
+            <h3 class="font-serif text-2xl font-bold text-ink mb-2">Літопис призупинено</h3>
+            <p class="text-sm text-inkLight mb-5">Час таймера зупинено. Можете перепочити або зазирнути до довідника.</p>
+            <div class="flex flex-col gap-2.5">
+                <button type="button" onclick="togglePause()" class="btn-rus-primary rounded-xl py-2.5 font-semibold">
+                    Продовжити
+                </button>
+                <button type="button" onclick="togglePause(); openHandbook();" class="btn-rus-secondary rounded-xl py-2.5 font-semibold">
+                    📜 Довідник літописця
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно Довідника літописця -->
+    <div id="handbookModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-6">
+        <div class="scroll-card rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden fade-in">
+            <div class="p-4 sm:p-5 border-b border-gold/45 flex items-center justify-between bg-parchmentDark/60">
+                <h3 class="font-serif text-2xl font-bold text-ink">📜 Довідник літописця</h3>
+                <button type="button" onclick="closeHandbook()" class="btn-rus-secondary rounded-lg px-3 py-1 text-sm font-bold">
+                    ✕ Закрити
+                </button>
+            </div>
+            <div class="px-4 pt-3 flex flex-wrap gap-2 border-b border-gold/35 bg-parchment/70">
+                <button id="tab-dates" type="button" onclick="switchTab('dates')" class="handbook-tab px-4 py-2 rounded-t-lg text-sm font-bold bg-cinnabar text-parchment">
+                    Дати та події
+                </button>
+                <button id="tab-princes" type="button" onclick="switchTab('princes')" class="handbook-tab px-4 py-2 rounded-t-lg text-sm font-bold text-ink">
+                    5 князівств і постаті
+                </button>
+                <button id="tab-culture" type="button" onclick="switchTab('culture')" class="handbook-tab px-4 py-2 rounded-t-lg text-sm font-bold text-ink">
+                    Культура та джерела
+                </button>
+            </div>
+            <div id="handbookContent" class="p-5 sm:p-6 overflow-y-auto text-sm sm:text-base text-ink leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           21 ЗАВДАННЯ У ФОРМАТІ НМТ (БЕЗ ПІДКАЗОК-ВИКЛЮЧЕНЬ ТА КИРИЛІВСЬКОЇ)
+           Князівства: Київське, Чернігівське, Переяславське, Волинське, Галицьке
+        ===================================================================== */
+        const QUESTIONS = [
+            // --- 1–12: ОДНА ПРАВИЛЬНА ВІДПОВІДЬ (1 бал) ---
+            {
+                id: 1,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яка форма державного правління склалася в Київській Русі в 1054–1073 рр. після поділу земель між старшими синами Ярослава Мудрого?',
+                options: [
+                    'А) Тріумвірат Ярославичів',
+                    'Б) Сеньйорат удільних воєвод',
+                    'В) Регентська рада митрополитів',
+                    'Г) Думське правління земських старост'
+                ],
+                correct: 0,
+                correctLabel: 'А) Тріумвірат Ярославичів',
+                explanation: 'Після 1054 р. Ізяслав (Київ), Святослав (Чернігів) і Всеволод (Переяслав) утворили тріумвірат Ярославичів, який спільно вирішував загальноруські справи до розпаду союзу в 1073 р.'
+            },
+            {
+                id: 2,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яку ключову правову зміну закріпила «Правда Ярославичів», ухвалена у Вишгороді в 1072 році?',
+                options: [
+                    'А) Запровадження спадкового права на київський стіл',
+                    'Б) Заміну кровної помсти грошовими штрафами (вірою)',
+                    'В) Передачу князівських доменів у власність монастирям',
+                    'Г) Скасування митних зборів між п’ятьма князівствами'
+                ],
+                correct: 1,
+                correctLabel: 'Б) Заміну кровної помсти грошовими штрафами (вірою)',
+                explanation: '«Правда Ярославичів» (1072 р.) остаточно скасувала кровну помсту та посилила правовий захист князівського господарства, вотчин і залежного населення.'
+            },
+            {
+                id: 3,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яке князівське зібрання зафіксовано в «Повісті минулих літ» під 1097 роком із цим рішенням?',
+                quote: '«Нащо ми губимо Руську землю, самі проти себе зваду маючи? А половці землю нашу розносять і раді є, що межи нами війна донині. Відтепер з’єднаймося в одне серце і обережімо Руськую землю. Кожен хай держить отчину свою!»',
+                options: [
+                    'А) Вишгородський з’їзд',
+                    'Б) Любецький з’їзд',
+                    'В) Долобський з’їзд',
+                    'Г) Київський з’їзд'
+                ],
+                correct: 1,
+                correctLabel: 'Б) Любецький з’їзд',
+                explanation: 'Любецький з’їзд 1097 р. закріпив вотчинний принцип («Кожен хай держить отчину свою»), щоб зупинити усобиці між гілками Рюриковичів у Київському, Чернігівському, Переяславському, Волинському та Галицькому землях.'
+            },
+            {
+                id: 4,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Які суспільно-політичні наслідки мала поразка руських князів від половців на річці Альта в 1068 році?',
+                options: [
+                    'А) Укладення постійного військового союзу з печенігами',
+                    'Б) Повстання киян і тимчасове вигнання Ізяслава Ярославича',
+                    'В) Приєднання Галицької землі до Переяславського уділу',
+                    'Г) Проголошення «Уставу Володимира Мономаха»'
+                ],
+                correct: 1,
+                correctLabel: 'Б) Повстання киян і тимчасове вигнання Ізяслава Ярославича',
+                explanation: 'Після поразки на р. Альта (1068 р.) кияни зажадали на вічі зброї та коней для оборони. Відмова Ізяслава спричинила повстання, звільнення Всеслава й усунення князя.'
+            },
+            {
+                id: 5,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яке соціально-економічне завдання вирішував «Устав Володимира Мономаха», ухвалений у Києві в 1113 році?',
+                options: [
+                    'А) Звільнення боярської верхівки від сплати десятини',
+                    'Б) Обмеження лихварських відсотків і впорядкування боргової залежності',
+                    'В) Перетворення віча на дорадчий орган при митрополиті',
+                    'Г) Ліквідацію вотчинного землеволодіння в Чернігові'
+                ],
+                correct: 1,
+                correctLabel: 'Б) Обмеження лихварських відсотків і впорядкування боргової залежності',
+                explanation: 'Після смерті Святополка Ізяславича в Києві спалахнуло повстання проти лихварів. Закликаний на стіл Володимир Мономах ухвалив «Устав», який обмежив «різи» (відсотки) та захистив закупів.'
+            },
+            {
+                id: 6,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Який твір доби роздробленості містить наведене повчання про обов’язки правителя та працю?',
+                quote: '«Усього ж паче — убогих не забувайте, а скільки можете, по змозі годуйте і подайте сироті, і вдовицю оправдайте самі, не давайте сильним губити людину… Лінощі бо — усьому лихому мати: що людина уміє, те забуде, а чого не вміє, того не навчиться».',
+                options: [
+                    'А) «Слово про закон і благодать»',
+                    'Б) «Києво-Печерський патерик»',
+                    'В) «Повчання дітям» Володимира Мономаха',
+                    'Г) «Слово о полку Ігоревім»'
+                ],
+                correct: 2,
+                correctLabel: 'В) «Повчання дітям» Володимира Мономаха',
+                explanation: '«Повчання дітям» — літературно-публіцистичний твір Володимира Мономаха початку XII ст., що утверджує ідеал відповідального князя, милосердя та самовдосконалення.'
+            },
+            {
+                id: 7,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Смерть якого князя в 1132 році вважають рубежем остаточного утвердження удільної роздробленості в Русі?',
+                options: [
+                    'А) Святослава Ярославича',
+                    'Б) Володимира Мономаха',
+                    'В) Мстислава Великого',
+                    'Г) Ярослава Осмомисла'
+                ],
+                correct: 2,
+                correctLabel: 'В) Мстислава Великого',
+                explanation: 'Мстислав Великий (1125–1132 рр.) був останнім князем, який утримував реальну політичну єдність держави. Після його смерті посилилася самостійність Київського, Чернігівського, Переяславського, Волинського та Галицького князівств.'
+            },
+            {
+                id: 8,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Якого правителя Галицького князівства уславлено в цьому уривку зі «Слова о полку Ігоревім»?',
+                quote: '«Галицький Осмомисле Ярославе! Високо сидиш ти на своїм золотокованім столі, підперши гори Угорські своїми залізними полками, заступивши королеві дорогу, зачинивши Дунаю ворота… Суди ти по Дунаю рядиш!»',
+                options: [
+                    'А) Ізяслава Мстиславича',
+                    'Б) Ярослава Осмомисла',
+                    'В) Володимира Глібовича',
+                    'Г) Ігоря Святославича'
+                ],
+                correct: 1,
+                correctLabel: 'Б) Ярослава Осмомисла',
+                explanation: 'Ярослав Осмомисл (1153–1187 рр.) з династії Ростиславичів зміцнив Галицьке князівство та розширив його зовнішньополітичний вплив до Подунав’я.'
+            },
+            {
+                id: 9,
+                type: 'single',
+                maxPoints: 1,
+                question: 'У зв’язку з якою подією та в якому літописі вперше зафіксовано назву «Україна»?',
+                quote: '«У той же час… переставився благовірний князь переяславський Володимир Глібович… І плакали по ньому всі переяславці… за ним же Україна багато потужила».',
+                options: [
+                    'А) 1113 р., «Повість минулих літ» — смерть Святополка',
+                    'Б) 1153 р., Галицький літопис — початок правління Осмомисла',
+                    'В) 1185 р., Чернігівський літопис — похід Ігоря Святославича',
+                    'Г) 1187 р., Київський літопис — смерть Володимира Глібовича'
+                ],
+                correct: 3,
+                correctLabel: 'Г) 1187 р., Київський літопис — смерть Володимира Глібовича',
+                explanation: 'Під 1187 р. у Київському літописі (Іпатіївський список) уперше згадано назву «Україна» у зв’язку зі смертю переяславського князя Володимира Глібовича, який боронив південно-східне прикордоння.'
+            },
+            {
+                id: 10,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яка подія 1185 року стала сюжетною основою поеми «Слово о полку Ігоревім»?',
+                options: [
+                    'А) Похід новгород-сіверського князя Ігоря Святославича проти половців',
+                    'Б) Спільний похід трьох Ярославичів на річку Альта',
+                    'В) Підписання Любецької угоди між гілками Рюриковичів',
+                    'Г) Повстання киян проти князівської адміністрації'
+                ],
+                correct: 0,
+                correctLabel: 'А) Похід новгород-сіверського князя Ігоря Святославича проти половців',
+                explanation: 'Автор «Слова о полку Ігоревім» осмислює невдалий похід князя Ігоря Святославича (Чернігівська земля) 1185 р. і закликає князів до єдності.'
+            },
+            {
+                id: 11,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Який храм середини XII століття, споруджений у Волинському князівстві за ініціативи Мстислава Ізяславича, зберігся донині?',
+                options: [
+                    'А) Успенський собор у Володимирі',
+                    'Б) Успенський собор Єлецького монастиря',
+                    'В) Спасо-Преображенський собор у Чернігові',
+                    'Г) Собор Святого Юра в Галичі'
+                ],
+                correct: 0,
+                correctLabel: 'А) Успенський собор у Володимирі',
+                explanation: 'Успенський (Мстиславів) собор у Володимирі (бл. 1160 р.) — визначна пам’ятка архітектури Волинського князівства доби роздробленості. Усі варіанти подано без підказок-виключень.'
+            },
+            {
+                id: 12,
+                type: 'single',
+                maxPoints: 1,
+                question: 'Яку пам’ятку монументального зодчества рубежу XII–XIII століть у Чернігівському князівстві вирізняє стрімкий пірамідальний силует?',
+                options: [
+                    'А) Церкву Спаса на Берестові',
+                    'Б) П’ятницьку церкву',
+                    'В) Успенський собор у Володимирі',
+                    'Г) Михайлівський Золотоверхий собор'
+                ],
+                correct: 1,
+                correctLabel: 'Б) П’ятницьку церкву',
+                explanation: 'П’ятницька церква в Чернігові (рубіж XII–XIII ст.) — яскравий приклад пізньої давньоруської архітектури з вертикально спрямованою композицією.'
+            },
+
+            // --- 13–15: ВСТАНОВЛЕННЯ ВІДПОВІДНОСТІ (4 до 5, до 4 балів) ---
+            {
+                id: 13,
+                type: 'match',
+                maxPoints: 4,
+                question: 'Установіть відповідність між історичним діячем та фактом його біографії:',
+                leftItems: [
+                    '1. Ізяслав Ярославич',
+                    '2. Володимир Мономах',
+                    '3. Ярослав Осмомисл',
+                    '4. Ігор Святославич'
+                ],
+                rightItems: [
+                    'А) Галицький князь (1153–1187 рр.), який зміцнив вплив князівства до Подунав’я',
+                    'Б) Князь із чернігівських Ольговичів, чий похід 1185 р. описано у «Слові о полку Ігоревім»',
+                    'В) Старший син Ярослава Мудрого, усунутий киянами після подій 1068 р.',
+                    'Г) Ініціатор «Уставу» 1113 р. та автор «Повчання дітям»',
+                    'Д) Князь (1125–1132 рр.), який до смерті утримував відносну єдність Русі'
+                ],
+                correctMap: [2, 3, 0, 1],
+                correctLabel: '1–В, 2–Г, 3–А, 4–Б',
+                explanation: 'Кожному правителю відповідає його ключовий внесок: Ізяслав — 1068 р.; Мономах — «Устав» і «Повчання»; Осмомисл — Галич; Ігор Святославич — похід 1185 р. Варіант Д стосується Мстислава Великого.'
+            },
+            {
+                id: 14,
+                type: 'match',
+                maxPoints: 4,
+                question: 'Установіть відповідність між князівством та його особливістю в добу роздробленості:',
+                leftItems: [
+                    '1. Київське князівство',
+                    '2. Чернігівське князівство',
+                    '3. Переяславське князівство',
+                    '4. Волинське князівство'
+                ],
+                rightItems: [
+                    'А) Земля з центрами у Володимирі та Луцьку, де закріпилися Ізяславичі',
+                    'Б) Прикордонне князівство проти половців; пов’язане з першою згадкою «України» (1187 р.)',
+                    'В) Столичний центр, за володіння яким змагалися різні князівські гілки',
+                    'Г) Потужна земля на лівому березі Дніпра, осередок Ольговичів',
+                    'Д) Південно-західне князівство з центром у Галичі та династією Ростиславичів'
+                ],
+                correctMap: [2, 3, 1, 0],
+                correctLabel: '1–В, 2–Г, 3–Б, 4–А',
+                explanation: 'Київ зберігав символічний статус; Чернігів — осередок Ольговичів; Переяслав — степовий щит (1187 р.); Волинь — Володимир і Луцьк. Варіант Д характеризує Галицьке князівство.'
+            },
+            {
+                id: 15,
+                type: 'match',
+                maxPoints: 4,
+                question: 'Установіть відповідність між пам’яткою та її характеристикою:',
+                leftItems: [
+                    '1. «Повість минулих літ»',
+                    '2. «Київський літопис»',
+                    '3. Успенський собор Єлецького монастиря',
+                    '4. Успенський собор у Володимирі'
+                ],
+                rightItems: [
+                    'А) Монастирський храм у Чернігові, що відображає місцеву архітектурну традицію',
+                    'Б) Найдавніший літописний звід, укладений близько 1113 р.',
+                    'В) Собор Волинського князівства, зведений бл. 1160 р. за Мстислава Ізяславича',
+                    'Г) Літописний звід, де під 1187 р. зафіксовано назву «Україна»',
+                    'Д) Князівський кодекс законів про обмеження боргових відсотків (1113 р.)'
+                ],
+                correctMap: [1, 3, 0, 2],
+                correctLabel: '1–Б, 2–Г, 3–А, 4–В',
+                explanation: '«Повість минулих літ» — бл. 1113 р.; «Київський літопис» — згадка «України» (1187 р.); Єлецький монастир — Чернігів; Успенський собор у Володимирі — Волинь.'
+            },
+
+            // --- 16–18: ХРОНОЛОГІЧНА ПОСЛІДОВНІСТЬ (до 3 балів) ---
+            {
+                id: 16,
+                type: 'order',
+                maxPoints: 3,
+                question: 'Установіть хронологічну послідовність подій другої половини XI — початку XII ст. (від найранішої до найпізнішої):',
+                items: [
+                    { id: 'A', text: 'Любецький з’їзд князів' },
+                    { id: 'B', text: 'Початок правління Володимира Мономаха в Києві' },
+                    { id: 'C', text: 'Ухвалення «Правди Ярославичів» у Вишгороді' },
+                    { id: 'D', text: 'Битва на річці Альта та повстання киян' }
+                ],
+                correctOrder: ['D', 'C', 'A', 'B'],
+                correctLabel: 'Альта (1068) → Правда Ярославичів (1072) → Любецький з’їзд (1097) → Мономах у Києві (1113)',
+                explanation: '1068 р. (битва на р. Альта) → 1072 р. («Правда Ярославичів») → 1097 р. (Любецький з’їзд) → 1113 р. (Володимир Мономах у Києві).'
+            },
+            {
+                id: 17,
+                type: 'order',
+                maxPoints: 3,
+                question: 'Установіть хронологічну послідовність подій XII ст. (від найранішої до найпізнішої):',
+                items: [
+                    { id: 'A', text: 'Смерть Мстислава Великого' },
+                    { id: 'B', text: 'Початок князювання Ярослава Осмомисла в Галичі' },
+                    { id: 'C', text: 'Похід князя Ігоря Святославича проти половців' },
+                    { id: 'D', text: 'Перша літописна згадка назви «Україна»' }
+                ],
+                correctOrder: ['A', 'B', 'C', 'D'],
+                correctLabel: '1132 → 1153 → 1185 → 1187',
+                explanation: 'Смерть Мстислава Великого (1132 р.) → правління Ярослава Осмомисла (1153 р.) → похід Ігоря Святославича (1185 р.) → згадка «України» (1187 р.).'
+            },
+            {
+                id: 18,
+                type: 'order',
+                maxPoints: 3,
+                question: 'Установіть хронологічну послідовність появи пам’яток права, літератури та архітектури:',
+                items: [
+                    { id: 'A', text: 'Перша літописна згадка назви «Україна» в Київському літописі' },
+                    { id: 'B', text: 'Укладення «Повісті минулих літ»' },
+                    { id: 'C', text: 'Спорудження П’ятницької церкви в Чернігові' },
+                    { id: 'D', text: 'Ухвалення «Правди Ярославичів»' }
+                ],
+                correctOrder: ['D', 'B', 'A', 'C'],
+                correctLabel: '1072 → бл. 1113 → 1187 → рубіж XII–XIII ст.',
+                explanation: '«Правда Ярославичів» (1072 р.) → «Повість минулих літ» (бл. 1113 р.) → згадка «України» (1187 р.) → П’ятницька церква (рубіж XII–XIII ст.).'
+            },
+
+            // --- 19–21: ВИБІР 3 З 7 (до 3 балів) ---
+            {
+                id: 19,
+                type: 'multi3',
+                maxPoints: 3,
+                question: 'Які чинники зумовили політичну роздробленість Київської Русі в XII ст.? (Оберіть 3 варіанти)',
+                options: [
+                    '1. Зростання великого спадкового землеволодіння (вотчин)',
+                    '2. Відсутність сталого й загальновизнаного порядку престолонаслідування',
+                    '3. Економічне зміцнення окремих удільних князівств',
+                    '4. Запровадження християнства як державної релігії',
+                    '5. Скасування митних зборів у всіх містах Русі',
+                    '6. Підпорядкування половецьких орд київському воєводі',
+                    '7. Створення єдиної постійної найманої армії'
+                ],
+                correct: [0, 1, 2],
+                correctLabel: '1, 2, 3',
+                explanation: 'Роздробленість зумовили розвиток вотчин, невизначеність спадкування столів та економічна самостійність регіонів.'
+            },
+            {
+                id: 20,
+                type: 'multi3',
+                maxPoints: 3,
+                question: 'Які положення характеризують правління Володимира Мономаха в Києві (1113–1125 рр.)? (Оберіть 3 варіанти)',
+                options: [
+                    '1. Ухвалення «Уставу», що обмежив лихварські відсотки',
+                    '2. Тимчасове припинення усобиць та відновлення єдності Русі',
+                    '3. Створення «Повчання дітям»',
+                    '4. Заснування Галицького князівства Ростиславичами',
+                    '5. Перенесення столиці до Чернігова',
+                    '6. Укладення «Правди Ярославичів» у Вишгороді',
+                    '7. Князювання в Галичі під прізвиськом Осмомисл'
+                ],
+                correct: [0, 1, 2],
+                correctLabel: '1, 2, 3',
+                explanation: 'Володимир Мономах ухвалив «Устав», зумів стабілізувати державу та залишив «Повчання дітям».'
+            },
+            {
+                id: 21,
+                type: 'multi3',
+                maxPoints: 3,
+                question: 'Які пам’ятки культури й архітектури пов’язані з добою роздробленості (XII — початок XIII ст.)? (Оберіть 3 варіанти)',
+                options: [
+                    '1. «Слово о полку Ігоревім»',
+                    '2. Успенський собор у Володимирі',
+                    '3. П’ятницька церква в Чернігові',
+                    '4. «Пересопницьке Євангеліє»',
+                    '5. «Історія русів»',
+                    '6. «Літопис Самійла Величка»',
+                    '7. Десятинна церква'
+                ],
+                correct: [0, 1, 2],
+                correctLabel: '1, 2, 3',
+                explanation: 'До доби роздробленості належать «Слово о полку Ігоревім», Успенський собор у Володимирі та П’ятницька церква в Чернігові.'
             }
-          </div>
+        ];
 
-          <div id="trFeedback" class="${trainerAnswered ? '' : 'hidden'} p-4 rounded-2xl border ${isOrderOk ? 'border-sage/50 bg-sage/10' : 'border-red-700/40 bg-red-50'} text-sm space-y-2">
-            <p class="font-bold ${isOrderOk ? 'text-sage' : 'text-red-800'}">
-              ${isOrderOk ? '✓ Ідеальна послідовність!' : '✕ Порядок потребує виправлення'}
-            </p>
-            <p class="text-ink/90">${q.explanation}</p>
-            ${!isOrderOk ? `<p class="text-xs font-semibold text-ink/80">Правильно: ${q.correctOrder.join(' → ')}</p>` : ''}
-          </div>
-        `;
+        /* =====================================================================
+           ДАНІ «ДОВІДНИКА ЛІТОПИСЦЯ»
+        ===================================================================== */
+        const HANDBOOK_DATA = {
+            dates: `
+                <h4 class="font-serif text-xl font-bold text-cinnabar mb-2">Ключові дати (1054–1200 рр.)</h4>
+                <ul class="space-y-1.5 list-disc pl-5">
+                    <li><strong>1054 р.</strong> — смерть Ярослава Мудрого; початок тріумвірату Ярославичів.</li>
+                    <li><strong>1068 р.</strong> — битва на р. Альта та повстання киян.</li>
+                    <li><strong>1072 р.</strong> — «Правда Ярославичів» у Вишгороді.</li>
+                    <li><strong>1097 р.</strong> — Любецький з’їзд князів («Кожен хай держить отчину свою»).</li>
+                    <li><strong>1103, 1111 рр.</strong> — походи Володимира Мономаха проти половців.</li>
+                    <li><strong>1113 р.</strong> — початок правління Володимира Мономаха в Києві; «Устав»; «Повість минулих літ».</li>
+                    <li><strong>1125–1132 рр.</strong> — правління Мстислава Великого.</li>
+                    <li><strong>1153–1187 рр.</strong> — правління Ярослава Осмомисла в Галицькому князівстві.</li>
+                    <li><strong>бл. 1160 р.</strong> — Успенський собор у Володимирі (Волинське князівство).</li>
+                    <li><strong>1185 р.</strong> — похід Ігоря Святославича проти половців.</li>
+                    <li><strong>1187 р.</strong> — перша літописна згадка назви «Україна» в Київському літописі.</li>
+                </ul>`,
+            princes: `
+                <h4 class="font-serif text-xl font-bold text-cinnabar mb-2">П’ять князівств доби роздробленості</h4>
+                <div class="space-y-2.5">
+                    <div class="p-3 bg-parchmentDark/50 rounded-lg border border-gold/35">
+                        <strong>Київське князівство</strong> — столична земля; за неї боролися княжі гілки. Володимир Мономах і Мстислав Великий востаннє утримували єдність Русі.
+                    </div>
+                    <div class="p-3 bg-parchmentDark/50 rounded-lg border border-gold/35">
+                        <strong>Чернігівське князівство</strong> — осередок Ольговичів. Ігор Святославич очолив похід 1185 р. проти половців.
+                    </div>
+                    <div class="p-3 bg-parchmentDark/50 rounded-lg border border-gold/35">
+                        <strong>Переяславське князівство</strong> — «щит Русі» від половців. У 1187 р. після смерті Володимира Глібовича вперше згадано «Україну».
+                    </div>
+                    <div class="p-3 bg-parchmentDark/50 rounded-lg border border-gold/35">
+                        <strong>Волинське князівство</strong> — центри у Володимирі та Луцьку; правили Ізяславичі.
+                    </div>
+                    <div class="p-3 bg-parchmentDark/50 rounded-lg border border-gold/35">
+                        <strong>Галицьке князівство</strong> — династія Ростиславичів; розквіт за Ярослава Осмомисла (1153–1187 рр.).
+                    </div>
+                </div>`,
+            culture: `
+                <h4 class="font-serif text-xl font-bold text-cinnabar mb-2">Культура та джерела</h4>
+                <ul class="space-y-2 list-disc pl-5">
+                    <li><strong>«Повість минулих літ»</strong> (бл. 1113 р.) — найдавніший літописний звід.</li>
+                    <li><strong>«Київський літопис»</strong> — перша згадка назви «Україна» (1187 р.).</li>
+                    <li><strong>«Повчання дітям»</strong> — твір Володимира Мономаха.</li>
+                    <li><strong>«Слово о полку Ігоревім»</strong> — поема про похід 1185 р. та заклик до єдності.</li>
+                    <li><strong>Архітектура:</strong> Успенський собор у Володимирі, Успенський собор Єлецького монастиря та П’ятницька церква в Чернігові.</li>
+                </ul>`
+        };
 
-        card.querySelectorAll('.avail-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (trainerAnswered) return;
-            const idx = Number(btn.dataset.availIdx);
-            const [picked] = orderAvailable.splice(idx, 1);
-            if (picked) orderSlots.push(picked);
-            renderTrainer();
-          });
-        });
+        /* =====================================================================
+           СТАН ТА ЛОГІКА
+        ===================================================================== */
+        let playMode = 'game';
+        let currentIndex = 0;
+        let score = 0;
+        let correctTasksCount = 0;
+        let lives = 3;
+        let timeLeft = 15 * 60;
+        let timerInterval = null;
+        let isPaused = false;
+        let answered = false;
+        let mistakes = [];
+        let soundEnabled = true;
+        let audioCtx = null;
+        let testSessionCode = '';
 
-        card.querySelectorAll('.slot-up').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (trainerAnswered) return;
-            const i = Number(btn.dataset.up);
-            if (i > 0) {
-              [orderSlots[i - 1], orderSlots[i]] = [orderSlots[i], orderSlots[i - 1]];
-              renderTrainer();
-            }
-          });
-        });
+        let selectedSingle = null;
+        let selectedMulti = [];
+        let currentOrderItems = [];
+        let testAnswers = [];
+        let finishConfirmPending = false;
 
-        card.querySelectorAll('.slot-down').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (trainerAnswered) return;
-            const i = Number(btn.dataset.down);
-            if (i < orderSlots.length - 1) {
-              [orderSlots[i + 1], orderSlots[i]] = [orderSlots[i], orderSlots[i + 1]];
-              renderTrainer();
-            }
-          });
-        });
+        const MAX_TOTAL_SCORE = QUESTIONS.reduce((sum, q) => sum + q.maxPoints, 0);
 
-        card.querySelectorAll('.slot-rem').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (trainerAnswered) return;
-            const i = Number(btn.dataset.rem);
-            const [removed] = orderSlots.splice(i, 1);
-            if (removed) orderAvailable.push(removed);
-            renderTrainer();
-          });
-        });
-
-        document.getElementById('orderResetBtn').addEventListener('click', () => {
-          if (trainerAnswered) return;
-          orderAvailable = shuffleArray(q.items);
-          orderSlots = [];
-          renderTrainer();
-        });
-
-        const checkOrderBtn = document.getElementById('trOrderCheckBtn');
-        if (checkOrderBtn) {
-          checkOrderBtn.addEventListener('click', () => {
-            if (!allPlaced) {
-              showToast('Заповніть усі 4 слоти перед перевіркою.');
-              return;
-            }
-            trainerAnswered = true;
-            const ok = orderSlots.every((val, i) => val === q.correctOrder[i]);
-            stats.trainerAnswered += 1;
-            if (ok) {
-              stats.trainerCorrect += 1;
-              SoundFX.correct();
-            } else {
-              SoundFX.wrong();
-            }
-            saveStats();
-            renderTrainer();
-          });
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                if (type === 'click') {
+                    osc.frequency.setValueAtTime(520, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now); osc.stop(now + 0.07);
+                } else if (type === 'ok') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now); osc.stop(now + 0.24);
+                } else if (type === 'err') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(165, now + 0.1);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now); osc.stop(now + 0.26);
+                } else if (type === 'done') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + i * 0.09);
+                        g.gain.setValueAtTime(0.05, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+                        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.27);
+                    });
+                }
+            } catch (_) {}
         }
-      }
 
-      const nextBtn = document.getElementById('trNextBtn');
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          trainerIdx = (trainerIdx + 1) % trainerPool.length;
-          initCurrentTrainerQuestion();
-          renderTrainer();
-        });
-      }
-    }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.setAttribute('aria-pressed', String(soundEnabled));
+            if (soundEnabled) playTone('click');
+        }
 
-    /* =========================================================================
-       9. ДОВІДНИК ТЕМИ 2 ТА ПРОГРЕС
-       ========================================================================= */
-    function renderHandbook() {
-      const q = (document.getElementById('handbookSearch').value || '').trim().toLowerCase();
-      const filtered = HANDBOOK_CARDS.filter((c) =>
-        `${c.tag} ${c.title} ${c.text}`.toLowerCase().includes(q)
-      );
-      document.getElementById('handbookGrid').innerHTML = filtered.map((c) => `
-        <article class="rounded-2xl bg-white/95 border border-bronze/25 p-4 flex flex-col gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">${c.tag}</span>
-          <h3 class="font-serif text-xl font-bold text-ink">${c.title}</h3>
-          <p class="text-sm text-ink/85 leading-relaxed">${c.text}</p>
-        </article>
-      `).join('');
-    }
+        function syncModeUI() {
+            const selected = document.querySelector('input[name="playMode"]:checked');
+            playMode = selected ? selected.value : 'game';
+        }
 
-    function renderProgress() {
-      const pct = stats.trainerAnswered > 0
-        ? Math.round((stats.trainerCorrect / stats.trainerAnswered) * 100)
-        : 0;
-      document.getElementById('progressContent').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-bronze/20 pb-4">
-          <div>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Ваш прогрес</h2>
-            <p class="text-sm text-bronze">Дані автоматично зберігаються у вашому браузері.</p>
-          </div>
-          <button id="resetStatsBtn" type="button" class="btn-press px-4 py-2 rounded-xl border border-terracotta/40 text-terracotta hover:bg-terracotta hover:text-parchment text-xs font-semibold transition cursor-pointer">
-            Скинути статистику
-          </button>
-        </div>
+        function renderLives() {
+            const container = document.getElementById('livesContainer');
+            if (playMode === 'test') {
+                container.innerHTML = `<span class="text-xs font-bold px-2 py-0.5 rounded bg-emeraldRus/15 text-emeraldRus border border-emeraldRus/35">Перевірка</span>`;
+                return;
+            }
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const active = i < lives;
+                container.innerHTML += `
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 transition-all duration-300 ${active ? 'text-cinnabar scale-100' : 'text-ink/20 scale-90'}" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944z" clip-rule="evenodd"/>
+                    </svg>`;
+            }
+        }
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
-            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Рекорд на карті</div>
-            <div class="font-serif text-4xl font-bold text-terracotta mt-2">${stats.bestMapScore}</div>
-            <div class="text-xs text-ink/60 mt-1">балів</div>
-          </div>
-          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
-            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Точність у тренажері</div>
-            <div class="font-serif text-4xl font-bold text-sage mt-2">${pct}%</div>
-            <div class="text-xs text-ink/60 mt-1">${stats.trainerCorrect} із ${stats.trainerAnswered}</div>
-          </div>
-          <div class="rounded-2xl bg-white border border-bronze/25 p-5 text-center">
-            <div class="text-xs font-bold uppercase tracking-wider text-bronze">Пройдено тестів</div>
-            <div class="font-serif text-4xl font-bold text-ink mt-2">${stats.trainerAnswered}</div>
-            <div class="text-xs text-ink/60 mt-1">відповідей зафіксовано</div>
-          </div>
-        </div>
-      `;
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
 
-      document.getElementById('resetStatsBtn').addEventListener('click', () => {
-        stats = defaultStats();
-        stats.soundEnabled = SoundFX.isEnabled();
-        saveStats();
-        renderProgress();
-        showToast('Статистику скинуто.');
-      });
-    }
+        function startTimer() {
+            clearInterval(timerInterval);
+            document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+            timerInterval = setInterval(() => {
+                if (!isPaused && timeLeft > 0) {
+                    timeLeft--;
+                    document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+                    if (timeLeft <= 60) document.getElementById('timerDisplay').classList.add('text-cinnabar');
+                    if (timeLeft === 0) {
+                        if (playMode === 'test') evaluateAndFinishTest('time');
+                        else finishGame('time');
+                    }
+                }
+            }, 1000);
+        }
 
-    /* =========================================================================
-       10. ІНІЦІАЛІЗАЦІЯ
-       ========================================================================= */
-    function syncSoundUI() {
-      SoundFX.setEnabled(stats.soundEnabled);
-      document.getElementById('soundOnIcon').classList.toggle('hidden', !stats.soundEnabled);
-      document.getElementById('soundOffIcon').classList.toggle('hidden', stats.soundEnabled);
-    }
+        function togglePause() {
+            playTone('click');
+            isPaused = !isPaused;
+            document.getElementById('pauseOverlay').classList.toggle('hidden', !isPaused);
+        }
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-    document.getElementById('homeBtn').addEventListener('click', () => switchTab('map'));
-    document.getElementById('mapRestartTopBtn').addEventListener('click', startMapGame);
-    document.getElementById('handbookSearch').addEventListener('input', renderHandbook);
+        function openHandbook() {
+            playTone('click');
+            document.getElementById('handbookModal').classList.remove('hidden');
+            switchTab('dates');
+        }
 
-    document.getElementById('trainerShuffleBtn').addEventListener('click', () => {
-      trainerPool = shuffleArray(TRAINER_QUESTIONS);
-      trainerIdx = 0;
-      initCurrentTrainerQuestion();
-      renderTrainer();
-      showToast('Питання тренажера перемішано.');
-    });
+        function closeHandbook() {
+            playTone('click');
+            document.getElementById('handbookModal').classList.add('hidden');
+        }
 
-    document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      stats.soundEnabled = !stats.soundEnabled;
-      saveStats();
-      syncSoundUI();
-      showToast(stats.soundEnabled ? 'Звук увімкнено' : 'Звук вимкнено');
-    });
+        function switchTab(tabKey) {
+            document.querySelectorAll('.handbook-tab').forEach(btn => {
+                btn.classList.remove('bg-cinnabar', 'text-parchment');
+                btn.classList.add('text-ink');
+            });
+            const activeBtn = document.getElementById(`tab-${tabKey}`);
+            activeBtn.classList.add('bg-cinnabar', 'text-parchment');
+            activeBtn.classList.remove('text-ink');
+            document.getElementById('handbookContent').innerHTML = HANDBOOK_DATA[tabKey];
+        }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      syncSoundUI();
-      startMapGame();
-      initCurrentTrainerQuestion();
-      renderTrainer();
-      switchTab('map');
-    });
-  </script>
+        function goHome() {
+            playTone('click');
+            clearInterval(timerInterval);
+            document.getElementById('gameHeader').classList.add('hidden');
+            document.getElementById('progressBarWrap').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            playTone('click');
+            syncModeUI();
+            const selectedMinutes = parseInt(document.querySelector('input[name="timerMode"]:checked').value, 10) || 15;
+            currentIndex = 0;
+            score = 0;
+            correctTasksCount = 0;
+            lives = 3;
+            timeLeft = selectedMinutes * 60;
+            isPaused = false;
+            mistakes = [];
+            finishConfirmPending = false;
+            testSessionCode = 'RUS-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+
+            testAnswers = QUESTIONS.map(q => {
+                if (q.type === 'order') return q.items.map(it => it.id);
+                if (q.type === 'match') return [null, null, null, null];
+                if (q.type === 'multi3') return [];
+                return null;
+            });
+
+            document.getElementById('timerDisplay').classList.remove('text-cinnabar');
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameHeader').classList.remove('hidden');
+            document.getElementById('progressBarWrap').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            renderLives();
+            document.getElementById('scoreDisplay').textContent = playMode === 'test' ? 'Бланк' : score;
+            startTimer();
+            renderQuestion();
+        }
+
+        function isTestQuestionAnswered(idx) {
+            const q = QUESTIONS[idx];
+            const ans = testAnswers[idx];
+            if (q.type === 'single') return ans !== null;
+            if (q.type === 'multi3') return Array.isArray(ans) && ans.length === 3;
+            if (q.type === 'match') return Array.isArray(ans) && ans.every(v => v !== null && v !== '');
+            if (q.type === 'order') return Boolean(ans && ans._touched);
+            return false;
+        }
+
+        function renderTestSheet() {
+            const panel = document.getElementById('testSheetPanel');
+            if (playMode !== 'test') {
+                panel.classList.add('hidden');
+                return;
+            }
+            panel.classList.remove('hidden');
+            const grid = document.getElementById('testSheetGrid');
+            grid.innerHTML = '';
+            let doneCount = 0;
+
+            QUESTIONS.forEach((_, idx) => {
+                const done = isTestQuestionAnswered(idx);
+                if (done) doneCount++;
+                const isCurrent = idx === currentIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.className = `py-1.5 rounded-lg text-xs font-bold border transition ${
+                    isCurrent
+                        ? 'bg-cinnabar text-parchment border-gold ring-2 ring-gold/60'
+                        : done
+                            ? 'bg-emeraldRus/20 text-emeraldRus border-emeraldRus/50'
+                            : 'bg-parchment text-inkLight border-gold/40 hover:border-cinnabar'
+                }`;
+                btn.onclick = () => {
+                    saveCurrentTestSelection();
+                    currentIndex = idx;
+                    renderQuestion();
+                };
+                grid.appendChild(btn);
+            });
+            document.getElementById('testAnsweredSummary').textContent = `Заповнено: ${doneCount}/${QUESTIONS.length}`;
+        }
+
+        function saveCurrentTestSelection() {
+            if (playMode !== 'test') return;
+            const q = QUESTIONS[currentIndex];
+            if (q.type === 'single') {
+                testAnswers[currentIndex] = selectedSingle;
+            } else if (q.type === 'multi3') {
+                testAnswers[currentIndex] = [...selectedMulti];
+            } else if (q.type === 'match') {
+                testAnswers[currentIndex] = q.leftItems.map((_, i) => {
+                    const el = document.getElementById(`match-select-${i}`);
+                    return el && el.value !== '' ? parseInt(el.value, 10) : null;
+                });
+            } else if (q.type === 'order') {
+                const prev = testAnswers[currentIndex];
+                const arr = currentOrderItems.map(it => it.id);
+                arr._touched = Boolean(prev && prev._touched);
+                testAnswers[currentIndex] = arr;
+            }
+        }
+
+        function renderQuestion() {
+            answered = false;
+            selectedSingle = null;
+            selectedMulti = [];
+            finishConfirmPending = false;
+            const q = QUESTIONS[currentIndex];
+
+            document.getElementById('questionProgress').textContent = `${currentIndex + 1}/${QUESTIONS.length}`;
+            document.getElementById('progressBar').style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('validationHint').textContent = '';
+
+            const quoteEl = document.getElementById('questionQuote');
+            if (q.quote) {
+                quoteEl.textContent = q.quote;
+                quoteEl.classList.remove('hidden');
+            } else {
+                quoteEl.classList.add('hidden');
+            }
+
+            const typeLabels = {
+                single: 'Вибір однієї відповіді',
+                match: 'Установлення відповідності',
+                order: 'Хронологічна послідовність',
+                multi3: 'Вибір трьох із семи'
+            };
+            document.getElementById('questionTypeBadge').textContent = typeLabels[q.type];
+            document.getElementById('questionPointsBadge').innerHTML = `Максимальний бал: <strong class="text-ink">${q.maxPoints}</strong>`;
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            if (playMode === 'test') {
+                document.getElementById('checkBtn').classList.add('hidden');
+                document.getElementById('prevBtn').classList.toggle('hidden', currentIndex === 0);
+                document.getElementById('skipBtn').classList.remove('hidden');
+                document.getElementById('saveTestAnsBtn').classList.remove('hidden');
+                document.getElementById('finishTestBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('checkBtn').classList.remove('hidden');
+                document.getElementById('prevBtn').classList.add('hidden');
+                document.getElementById('skipBtn').classList.add('hidden');
+                document.getElementById('saveTestAnsBtn').classList.add('hidden');
+                document.getElementById('finishTestBtn').classList.add('hidden');
+            }
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            if (q.type === 'single') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `opt-${idx}`;
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-gold/40 bg-parchment hover:border-cinnabar/60 transition flex items-start gap-3';
+                    btn.innerHTML = `<span class="w-5 h-5 mt-0.5 rounded-full border-2 border-gold shrink-0 flex items-center justify-center"><span class="dot hidden w-2.5 h-2.5 rounded-full bg-cinnabar"></span></span><span class="text-ink text-sm sm:text-base">${opt}</span>`;
+                    btn.onclick = () => selectSingle(idx);
+                    container.appendChild(btn);
+                });
+                if (playMode === 'test' && testAnswers[currentIndex] !== null) {
+                    selectSingle(testAnswers[currentIndex], true);
+                }
+            } else if (q.type === 'match') {
+                const rightBox = document.createElement('div');
+                rightBox.className = 'bg-parchmentDark/50 border border-gold/35 rounded-xl p-3.5 mb-3 text-sm space-y-1';
+                q.rightItems.forEach(item => {
+                    const p = document.createElement('p');
+                    p.className = 'text-ink';
+                    p.textContent = item;
+                    rightBox.appendChild(p);
+                });
+                container.appendChild(rightBox);
+
+                const letters = ['А', 'Б', 'В', 'Г', 'Д'];
+                const saved = playMode === 'test' ? testAnswers[currentIndex] : null;
+                q.leftItems.forEach((left, idx) => {
+                    const row = document.createElement('div');
+                    row.id = `match-row-${idx}`;
+                    row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-gold/40 bg-parchment';
+                    const selVal = saved && saved[idx] !== null ? String(saved[idx]) : '';
+                    row.innerHTML = `
+                        <span class="font-semibold text-ink text-sm sm:text-base">${left}</span>
+                        <select id="match-select-${idx}" onchange="onTestFieldChange()" class="bg-parchmentDark border border-gold rounded-lg px-3 py-1.5 font-semibold text-ink focus:outline-none focus:border-cinnabar">
+                            <option value="">Оберіть...</option>
+                            ${letters.map((l, i) => `<option value="${i}" ${selVal === String(i) ? 'selected' : ''}>${l}</option>`).join('')}
+                        </select>`;
+                    container.appendChild(row);
+                });
+            } else if (q.type === 'order') {
+                const saved = playMode === 'test' ? testAnswers[currentIndex] : null;
+                if (saved && Array.isArray(saved)) {
+                    const mapById = Object.fromEntries(q.items.map(it => [it.id, it]));
+                    currentOrderItems = saved.map(id => mapById[id]).filter(Boolean);
+                } else {
+                    currentOrderItems = [...q.items];
+                }
+                renderOrderList();
+            } else if (q.type === 'multi3') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `multi-${idx}`;
+                    btn.className = 'w-full text-left p-3 rounded-xl border-2 border-gold/40 bg-parchment hover:border-cinnabar/60 transition flex items-start gap-3';
+                    btn.innerHTML = `<span class="box w-5 h-5 mt-0.5 rounded border-2 border-gold shrink-0 flex items-center justify-center text-white text-xs font-bold"></span><span class="text-ink text-sm sm:text-base">${opt}</span>`;
+                    btn.onclick = () => toggleMulti(idx);
+                    container.appendChild(btn);
+                });
+                if (playMode === 'test' && Array.isArray(testAnswers[currentIndex])) {
+                    testAnswers[currentIndex].forEach(idx => toggleMulti(idx, true));
+                }
+            }
+
+            renderTestSheet();
+        }
+
+        function onTestFieldChange() {
+            if (playMode !== 'test') return;
+            playTone('click');
+            saveCurrentTestSelection();
+            renderTestSheet();
+        }
+
+        function selectSingle(idx, silent = false) {
+            if (answered) return;
+            if (!silent) playTone('click');
+            selectedSingle = idx;
+            document.getElementById('validationHint').textContent = '';
+            document.querySelectorAll('#optionsContainer button').forEach((btn, i) => {
+                btn.classList.toggle('border-cinnabar', i === idx);
+                btn.classList.toggle('bg-cinnabar/10', i === idx);
+                btn.classList.toggle('border-gold/40', i !== idx);
+                btn.querySelector('.dot').classList.toggle('hidden', i !== idx);
+            });
+            if (playMode === 'test') {
+                testAnswers[currentIndex] = selectedSingle;
+                renderTestSheet();
+            }
+        }
+
+        function toggleMulti(idx, silent = false) {
+            if (answered) return;
+            const pos = selectedMulti.indexOf(idx);
+            if (pos > -1) {
+                selectedMulti.splice(pos, 1);
+            } else if (selectedMulti.length < 3) {
+                selectedMulti.push(idx);
+            } else {
+                document.getElementById('validationHint').textContent = 'Можна обрати рівно 3 варіанти.';
+                return;
+            }
+            if (!silent) playTone('click');
+            document.getElementById('validationHint').textContent = '';
+            const btn = document.getElementById(`multi-${idx}`);
+            const active = selectedMulti.includes(idx);
+            btn.classList.toggle('border-cinnabar', active);
+            btn.classList.toggle('bg-cinnabar/10', active);
+            const box = btn.querySelector('.box');
+            box.classList.toggle('bg-cinnabar', active);
+            box.classList.toggle('border-cinnabar', active);
+            box.textContent = active ? '✓' : '';
+            if (playMode === 'test') {
+                testAnswers[currentIndex] = [...selectedMulti];
+                renderTestSheet();
+            }
+        }
+
+        function renderOrderList() {
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '<p class="text-xs text-inkLight mb-2">Використовуйте кнопки ▲ та ▼, щоб розташувати події від найранішої (1) до найпізнішої (4):</p>';
+            currentOrderItems.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.id = `order-row-${idx}`;
+                row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl border-2 border-gold/40 bg-parchment';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-cinnabar/15 text-cinnabar font-serif font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-ink text-sm sm:text-base font-medium">${item.text}</span>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                        <button type="button" onclick="moveOrder(${idx}, -1)" ${idx === 0 || answered ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-parchmentDark hover:bg-gold/30 disabled:opacity-30 font-bold text-ink">▲</button>
+                        <button type="button" onclick="moveOrder(${idx}, 1)" ${idx === currentOrderItems.length - 1 || answered ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-parchmentDark hover:bg-gold/30 disabled:opacity-30 font-bold text-ink">▼</button>
+                    </div>`;
+                container.appendChild(row);
+            });
+        }
+
+        function moveOrder(idx, dir) {
+            if (answered) return;
+            playTone('click');
+            const newIdx = idx + dir;
+            if (newIdx < 0 || newIdx >= currentOrderItems.length) return;
+            const temp = currentOrderItems[idx];
+            currentOrderItems[idx] = currentOrderItems[newIdx];
+            currentOrderItems[newIdx] = temp;
+            if (playMode === 'test') {
+                const arr = currentOrderItems.map(it => it.id);
+                arr._touched = true;
+                testAnswers[currentIndex] = arr;
+                renderTestSheet();
+            }
+            renderOrderList();
+        }
+
+        function prevQuestion() {
+            playTone('click');
+            saveCurrentTestSelection();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function skipQuestion() {
+            playTone('click');
+            saveCurrentTestSelection();
+            if (currentIndex < QUESTIONS.length - 1) {
+                currentIndex++;
+            } else {
+                const nextUnanswered = QUESTIONS.findIndex((_, i) => !isTestQuestionAnswered(i));
+                currentIndex = nextUnanswered >= 0 ? nextUnanswered : 0;
+            }
+            renderQuestion();
+        }
+
+        function saveAndNextInTest() {
+            playTone('click');
+            saveCurrentTestSelection();
+            renderTestSheet();
+            if (currentIndex < QUESTIONS.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                document.getElementById('validationHint').textContent = 'Усі завдання переглянуто. Натисніть «Здати тест» для перевірки.';
+            }
+        }
+
+        function confirmFinishTest() {
+            saveCurrentTestSelection();
+            const unanswered = QUESTIONS.reduce((acc, _, i) => acc + (isTestQuestionAnswered(i) ? 0 : 1), 0);
+            if (unanswered > 0 && !finishConfirmPending) {
+                finishConfirmPending = true;
+                document.getElementById('validationHint').textContent = `Незаповнених завдань: ${unanswered}. Натисніть «Здати тест» ще раз, щоб здати зараз.`;
+                return;
+            }
+            evaluateAndFinishTest('submit');
+        }
+
+        function evaluateAndFinishTest(reason) {
+            playTone('done');
+            score = 0;
+            correctTasksCount = 0;
+            mistakes = [];
+
+            QUESTIONS.forEach((q, idx) => {
+                const ans = testAnswers[idx];
+                let earned = 0;
+                if (q.type === 'single') {
+                    earned = ans === q.correct ? 1 : 0;
+                } else if (q.type === 'match' && Array.isArray(ans)) {
+                    ans.forEach((val, i) => { if (val === q.correctMap[i]) earned++; });
+                } else if (q.type === 'order' && Array.isArray(ans)) {
+                    let matches = 0;
+                    ans.forEach((id, i) => { if (id === q.correctOrder[i]) matches++; });
+                    earned = matches === 4 ? 3 : matches === 3 ? 2 : matches === 2 ? 1 : 0;
+                } else if (q.type === 'multi3' && Array.isArray(ans)) {
+                    ans.forEach(i => { if (q.correct.includes(i)) earned++; });
+                }
+
+                score += earned;
+                if (earned === q.maxPoints) correctTasksCount++;
+                mistakes.push({
+                    num: idx + 1,
+                    question: q.question,
+                    correctLabel: q.correctLabel,
+                    explanation: q.explanation,
+                    earned,
+                    maxPoints: q.maxPoints
+                });
+            });
+
+            renderResultScreen(reason, true);
+        }
+
+        function checkAnswer() {
+            if (answered) return;
+            const q = QUESTIONS[currentIndex];
+            let earned = 0;
+
+            if (q.type === 'single') {
+                if (selectedSingle === null) {
+                    document.getElementById('validationHint').textContent = 'Будь ласка, оберіть один варіант відповіді.';
+                    return;
+                }
+                answered = true;
+                earned = selectedSingle === q.correct ? 1 : 0;
+                q.options.forEach((_, i) => {
+                    const btn = document.getElementById(`opt-${i}`);
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.add('border-emeraldRus', 'bg-emeraldRus/15');
+                    else if (i === selectedSingle) btn.classList.add('border-cinnabar', 'bg-cinnabar/15');
+                });
+            } else if (q.type === 'match') {
+                const selects = q.leftItems.map((_, i) => document.getElementById(`match-select-${i}`).value);
+                if (selects.some(v => v === '')) {
+                    document.getElementById('validationHint').textContent = 'Будь ласка, установіть усі 4 відповідності.';
+                    return;
+                }
+                answered = true;
+                selects.forEach((val, i) => {
+                    const el = document.getElementById(`match-select-${i}`);
+                    const row = document.getElementById(`match-row-${i}`);
+                    el.disabled = true;
+                    if (parseInt(val, 10) === q.correctMap[i]) {
+                        earned++;
+                        row.classList.add('border-emeraldRus', 'bg-emeraldRus/10');
+                    } else {
+                        row.classList.add('border-cinnabar', 'bg-cinnabar/10');
+                    }
+                });
+            } else if (q.type === 'order') {
+                answered = true;
+                let matches = 0;
+                currentOrderItems.forEach((item, i) => {
+                    if (item.id === q.correctOrder[i]) matches++;
+                });
+                earned = matches === 4 ? 3 : matches === 3 ? 2 : matches === 2 ? 1 : 0;
+                renderOrderList();
+                currentOrderItems.forEach((item, i) => {
+                    const row = document.getElementById(`order-row-${i}`);
+                    const ok = item.id === q.correctOrder[i];
+                    row.classList.add(ok ? 'border-emeraldRus' : 'border-cinnabar', ok ? 'bg-emeraldRus/15' : 'bg-cinnabar/15');
+                });
+            } else if (q.type === 'multi3') {
+                if (selectedMulti.length !== 3) {
+                    document.getElementById('validationHint').textContent = 'Будь ласка, оберіть рівно 3 варіанти.';
+                    return;
+                }
+                answered = true;
+                selectedMulti.forEach(idx => {
+                    if (q.correct.includes(idx)) earned++;
+                });
+                q.options.forEach((_, i) => {
+                    const btn = document.getElementById(`multi-${i}`);
+                    btn.disabled = true;
+                    if (q.correct.includes(i)) btn.classList.add('border-emeraldRus', 'bg-emeraldRus/15');
+                    else if (selectedMulti.includes(i)) btn.classList.add('border-cinnabar', 'bg-cinnabar/15');
+                });
+            }
+
+            score += earned;
+            document.getElementById('scoreDisplay').textContent = score;
+            const isPerfect = earned === q.maxPoints;
+            if (isPerfect) correctTasksCount++;
+
+            if (earned === 0) {
+                lives--;
+                renderLives();
+                playTone('err');
+            } else {
+                playTone('ok');
+            }
+
+            mistakes.push({
+                num: currentIndex + 1,
+                question: q.question,
+                correctLabel: q.correctLabel,
+                explanation: q.explanation,
+                earned,
+                maxPoints: q.maxPoints
+            });
+
+            const box = document.getElementById('feedbackBox');
+            box.classList.remove('hidden', 'border-emeraldRus', 'bg-emeraldRus/10', 'border-gold', 'bg-gold/10', 'border-cinnabar', 'bg-cinnabar/10');
+            const titleEl = document.getElementById('feedbackTitle');
+            const iconEl = document.getElementById('feedbackIcon');
+
+            if (isPerfect) {
+                box.classList.add('border-emeraldRus', 'bg-emeraldRus/10');
+                titleEl.textContent = `Правильно! (+${earned} ${earned === 1 ? 'бал' : 'бали'})`;
+                titleEl.className = 'font-serif text-lg font-bold text-emeraldRus mb-1';
+                iconEl.innerHTML = `<svg class="w-6 h-6 text-emeraldRus" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`;
+            } else if (earned > 0) {
+                box.classList.add('border-gold', 'bg-gold/10');
+                titleEl.textContent = `Частково правильно! (+${earned} із ${q.maxPoints})`;
+                titleEl.className = 'font-serif text-lg font-bold text-gold mb-1';
+                iconEl.innerHTML = `<svg class="w-6 h-6 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
+            } else {
+                box.classList.add('border-cinnabar', 'bg-cinnabar/10');
+                titleEl.textContent = 'Неправильно (0 балів • -1 щит)';
+                titleEl.className = 'font-serif text-lg font-bold text-cinnabar mb-1';
+                iconEl.innerHTML = `<svg class="w-6 h-6 text-cinnabar" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>`;
+            }
+
+            document.getElementById('correctAnswerText').textContent = `Правильна відповідь: ${q.correctLabel}`;
+            document.getElementById('explanationText').textContent = q.explanation;
+
+            document.getElementById('checkBtn').classList.add('hidden');
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = lives <= 0 ? 'Переглянути підсумок →' : (currentIndex === QUESTIONS.length - 1 ? 'Завершити гру →' : 'Наступне завдання →');
+        }
+
+        function nextQuestion() {
+            playTone('click');
+            if (lives <= 0) {
+                finishGame('lives');
+                return;
+            }
+            if (currentIndex < QUESTIONS.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                finishGame('complete');
+            }
+        }
+
+        function finishGame(reason) {
+            playTone('done');
+            renderResultScreen(reason, false);
+        }
+
+        function renderResultScreen(reason, showAllReview) {
+            clearInterval(timerInterval);
+            document.getElementById('gameHeader').classList.add('hidden');
+            document.getElementById('progressBarWrap').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const titleEl = document.getElementById('resultTitle');
+            const subEl = document.getElementById('resultSubtitle');
+
+            if (reason === 'lives') {
+                titleEl.textContent = 'Усі щити зламано!';
+                subEl.textContent = 'Перегляньте розбір відповідей нижче та спробуйте ще раз.';
+            } else if (reason === 'time') {
+                titleEl.textContent = 'Час вичерпано!';
+                subEl.textContent = 'Ознайомтеся з результатами та значенням правильних відповідей.';
+            } else {
+                titleEl.textContent = score >= Math.round(MAX_TOTAL_SCORE * 0.75) ? 'Чудовий результат, літописцю!' : 'Випробування завершено!';
+                subEl.textContent = playMode === 'test'
+                    ? 'Контрольний тест завершено. Нижче наведено протокол для вчителя та повний розбір.'
+                    : 'Ви пройшли етап гри з теми політичної роздробленості Київської Русі.';
+            }
+
+            const grade12 = Math.max(1, Math.round((score / MAX_TOTAL_SCORE) * 12));
+            document.getElementById('resScore').textContent = `${score}/${MAX_TOTAL_SCORE}`;
+            document.getElementById('resGrade12').textContent = `${grade12}/12`;
+            document.getElementById('resCorrectCount').textContent = `${correctTasksCount}/${QUESTIONS.length}`;
+            document.getElementById('resTime').textContent = formatTime(timeLeft);
+
+            const reportBox = document.getElementById('teacherReportBox');
+            if (playMode === 'test') {
+                reportBox.classList.remove('hidden');
+                const nowStr = new Date().toLocaleString('uk-UA');
+                const answeredCnt = QUESTIONS.filter((_, i) => isTestQuestionAnswered(i)).length;
+                document.getElementById('reportText').textContent =
+`Код сесії: ${testSessionCode}
+Дата/час: ${nowStr}
+Тема: Політична роздробленість Київської Русі (5 князівств, НМТ)
+Заповнено завдань: ${answeredCnt}/${QUESTIONS.length}
+Повністю правильних: ${correctTasksCount}/${QUESTIONS.length}
+Бали: ${score}/${MAX_TOTAL_SCORE} | 12-бальна шкала: ${grade12}/12
+Залишок часу: ${formatTime(timeLeft)}`;
+            } else {
+                reportBox.classList.add('hidden');
+            }
+
+            const mistakesList = document.getElementById('mistakesList');
+            mistakesList.innerHTML = '';
+            const listToRender = showAllReview ? mistakes : mistakes.filter(m => m.earned < m.maxPoints);
+
+            if (listToRender.length === 0) {
+                mistakesList.innerHTML = `<div class="p-4 rounded-xl bg-emeraldRus/10 border border-emeraldRus/40 text-emeraldRus font-semibold text-center">Бездоганна робота! Жодної помилки!</div>`;
+            } else {
+                listToRender.forEach(m => {
+                    const ok = m.earned === m.maxPoints;
+                    const div = document.createElement('div');
+                    div.className = `p-3.5 rounded-xl border text-sm ${ok ? 'bg-emeraldRus/5 border-emeraldRus/35' : 'bg-parchmentDark/60 border-gold/45'}`;
+                    div.innerHTML = `
+                        <p class="font-bold text-ink mb-1">Завдання ${m.num} (${m.earned}/${m.maxPoints} балів): ${m.question}</p>
+                        <p class="text-emeraldRus font-semibold mb-1">Правильно: ${m.correctLabel}</p>
+                        <p class="text-inkLight">${m.explanation}</p>`;
+                    mistakesList.appendChild(div);
+                });
+            }
+        }
+
+        function copyReport() {
+            const text = document.getElementById('reportText').textContent;
+            const statusEl = document.getElementById('copyStatus');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                statusEl.textContent = 'Протокол скопійовано в буфер обміну.';
+                playTone('ok');
+            } catch (_) {
+                statusEl.textContent = 'Не вдалося скопіювати автоматично.';
+            }
+            document.body.removeChild(ta);
+            setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        }
+    </script>
 </body>
 </html>
